@@ -19,17 +19,21 @@ FLIP puts all of them behind one window. Each service is embedded as a frame, gr
 - **Sidebar**: the services in the current workspace. Click one to bring it to the front.
 - **HUD**: press the backtick key (`` ` ``) anywhere to raise a full-screen grid of tiles. Type to filter every service across every workspace, use the arrow keys to move, and press Enter to open one.
 
-![The FLIP dashboard: workspaces on the spine, services in the sidebar, the selected service in the frame.](../../../assets/screenshots/dashboard.png)
+<img src="/flip/screenshots/dashboard.png" alt="The FLIP dashboard: workspaces on the spine, services in the sidebar, the selected service in the frame." class="light:sl-hidden" />
+<img src="/flip/screenshots/dashboard-day.png" alt="The FLIP dashboard: workspaces on the spine, services in the sidebar, the selected service in the frame." class="dark:sl-hidden" />
 
-![The HUD: a full-screen grid of service tiles with live latency readings.](../../../assets/screenshots/hud.png)
+<img src="/flip/screenshots/hud.png" alt="The HUD: a full-screen grid of service tiles with live latency readings." class="light:sl-hidden" />
+<img src="/flip/screenshots/hud-day.png" alt="The HUD: a full-screen grid of service tiles with live latency readings." class="dark:sl-hidden" />
 
 ## On a phone
 
 Below 720 pixels wide FLIP switches to a compact layout: a top bar for the current service, a recents strip along the bottom, and a bottom sheet for picking any service. The spine is hidden, and the settings forms keep their desktop layout.
 
-![The mobile layout with a top bar and a recents bar.](../../../assets/screenshots/mobile.png)
+<img src="/flip/screenshots/mobile.png" alt="The mobile layout with a top bar and a recents bar." class="light:sl-hidden" />
+<img src="/flip/screenshots/mobile-day.png" alt="The mobile layout with a top bar and a recents bar." class="dark:sl-hidden" />
 
-![The mobile switcher sheet listing services by workspace.](../../../assets/screenshots/mobile-switcher.png)
+<img src="/flip/screenshots/mobile-switcher.png" alt="The mobile switcher sheet listing services by workspace." class="light:sl-hidden" />
+<img src="/flip/screenshots/mobile-switcher-day.png" alt="The mobile switcher sheet listing services by workspace." class="dark:sl-hidden" />
 
 ## What FLIP is not
 

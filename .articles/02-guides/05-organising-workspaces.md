@@ -15,7 +15,8 @@ sidebar:
 - Drag a card to another column to move the service to that workspace.
 - Drag a column header to reorder workspaces. The order here is the order on the spine.
 
-![The workspace board with a service card mid-drag between two columns.](../../../assets/screenshots/workspaces-drag.png)
+<img src="/flip/screenshots/workspaces-drag.png" alt="The workspace board with a service card mid-drag between two columns." class="light:sl-hidden" />
+<img src="/flip/screenshots/workspaces-drag-day.png" alt="The workspace board with a service card mid-drag between two columns." class="dark:sl-hidden" />
 
 While you drag, the item is mauve rather than blue, so it can never be mistaken for a selection.
 

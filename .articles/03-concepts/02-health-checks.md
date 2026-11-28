@@ -20,7 +20,8 @@ The result is a latency reading, not just up or down:
 | slow | 250 ms or more |
 | down | no acceptable response |
 
-![A sidebar with four services showing a fast, an ok, a slow and a down reading.](../../../assets/screenshots/health-states.png)
+<img src="/flip/screenshots/health-states.png" alt="A sidebar with four services showing a fast, an ok, a slow and a down reading." class="light:sl-hidden" />
+<img src="/flip/screenshots/health-states-day.png" alt="A sidebar with four services showing a fast, an ok, a slow and a down reading." class="dark:sl-hidden" />
 
 The same thresholds are used everywhere in the app, including the add-service probe.
 

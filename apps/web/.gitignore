@@ -26,6 +26,7 @@ vite.config.ts.timestamp-*
 # Playwright
 /e2e/.e2e-data/
 /e2e/showcase/.showcase-data/
+/e2e/showcase/.hero-raw/
 /test-results/
 /playwright-report/
 /blob-report/

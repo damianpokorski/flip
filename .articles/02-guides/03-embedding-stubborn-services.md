@@ -25,7 +25,8 @@ Keep the container port published as `80`: proxied services are reached on that 
 
 Open the service under **Settings, Services** and enable **Route through FLIP's header-stripping proxy**. The add-service probe suggests this automatically when it detects a service that refuses to embed.
 
-![The service edit form with the header-stripping proxy toggle, shown once PROXY_DOMAIN is set.](../../../assets/screenshots/service-edit-proxy.png)
+<img src="/flip/screenshots/service-edit-proxy.png" alt="The service edit form with the header-stripping proxy toggle, shown once PROXY_DOMAIN is set." class="light:sl-hidden" />
+<img src="/flip/screenshots/service-edit-proxy-day.png" alt="The service edit form with the header-stripping proxy toggle, shown once PROXY_DOMAIN is set." class="dark:sl-hidden" />
 
 ## What you will notice
 

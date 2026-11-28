@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Query Statistics</title>
+<style>
+  :root { --bg:#0b0f0e; --card:#121917; --text:#d1fae5; --muted:#6b9080; --accent:#10b981; --blocked:#f87171; --track:#17201d; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f0fdf4; --card:#ffffff; --text:#064e3b; --muted:#5b8a76; --accent:#059669; --blocked:#dc2626; --track:#dcfce7; }
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font: 15px system-ui, sans-serif; margin: 0; padding: 2.5rem 3rem; }
+  h1 { font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.5rem; font-weight: 600; }
+  .tiles { display: flex; gap: 1.5rem; margin-bottom: 2rem; }
+  .tile { background: var(--card); border-radius: .6rem; padding: 1rem 1.4rem; min-width: 140px; }
+  .tile .n { font-size: 1.6rem; font-weight: 700; }
+  .tile .l { font-size: .78rem; color: var(--muted); margin-top: .2rem; }
+  .bar { display: flex; height: 22px; border-radius: 999px; overflow: hidden; max-width: 480px; }
+  .bar .allowed { background: var(--accent); width: 76%; }
+  .bar .blocked-seg { background: var(--blocked); width: 24%; }
+  .legend { display: flex; gap: 1.5rem; margin-top: .6rem; font-size: .82rem; color: var(--muted); }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: .4rem; }
+</style>
+</head>
+<body>
+  <h1>Query statistics</h1>
+  <div class="tiles">
+    <div class="tile"><div class="n">128,430</div><div class="l">Total queries</div></div>
+    <div class="tile"><div class="n">31,204</div><div class="l">Blocked</div></div>
+    <div class="tile"><div class="n">24.3%</div><div class="l">Blocked today</div></div>
+  </div>
+  <div class="bar"><div class="allowed"></div><div class="blocked-seg"></div></div>
+  <div class="legend">
+    <span><span class="dot" style="background:var(--accent)"></span>Allowed</span>
+    <span><span class="dot" style="background:var(--blocked)"></span>Blocked</span>
+  </div>
+</body>
+</html>

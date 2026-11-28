@@ -25,7 +25,8 @@ Each service lives in exactly one workspace. Choose one now; you can drag it to 
 
 When it is saved, the service appears in the list under **Settings, Services** with its live latency:
 
-![The Settings, Services list showing each service with its workspace and latency.](../../../assets/screenshots/services.png)
+<img src="/flip/screenshots/services.png" alt="The Settings, Services list showing each service with its workspace and latency." class="light:sl-hidden" />
+<img src="/flip/screenshots/services-day.png" alt="The Settings, Services list showing each service with its workspace and latency." class="dark:sl-hidden" />
 
 ## Optional health settings
 

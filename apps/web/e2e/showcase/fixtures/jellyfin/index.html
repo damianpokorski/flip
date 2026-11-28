@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Continue Watching</title>
+<style>
+  :root { --bg:#14121c; --card:#201d2b; --text:#ede9fe; --muted:#9c93b5; --accent:#8b5cf6; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#faf8ff; --card:#ffffff; --text:#2e1065; --muted:#7c6f9c; --accent:#7c3aed; }
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font: 15px system-ui, sans-serif; margin: 0; padding: 2.5rem 3rem; }
+  h1 { font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.25rem; font-weight: 600; }
+  .row { display: flex; gap: 1rem; margin-bottom: 2.25rem; }
+  .poster { width: 120px; }
+  .poster .art { height: 170px; border-radius: .5rem; background: linear-gradient(145deg, var(--accent), var(--card)); margin-bottom: .5rem; position: relative; overflow: hidden; }
+  .poster .progress { position: absolute; bottom: 0; left: 0; height: 4px; background: var(--accent); }
+  .poster .title { font-size: .82rem; color: var(--text); }
+  .poster .sub { font-size: .72rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>Continue watching</h1>
+  <div class="row">
+    <div class="poster"><div class="art"><div class="progress" style="width:62%"></div></div><div class="title">S2 &middot; E4</div><div class="sub">42 min left</div></div>
+    <div class="poster"><div class="art"><div class="progress" style="width:18%"></div></div><div class="title">S1 &middot; E9</div><div class="sub">51 min left</div></div>
+    <div class="poster"><div class="art"><div class="progress" style="width:84%"></div></div><div class="title">Movie</div><div class="sub">14 min left</div></div>
+    <div class="poster"><div class="art"></div><div class="title">S3 &middot; E1</div><div class="sub">Not started</div></div>
+  </div>
+</body>
+</html>
