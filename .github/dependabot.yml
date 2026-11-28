@@ -4,22 +4,37 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "ci"
     groups:
-      github-actions:
-        update-types:
-          - "minor"
-          - "patch"
+      # minor/patch → auto-merged by .github/workflows/dependabot-auto-merge.yml
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+      # majors → one PR to eyeball. The docker/* actions only run in release.yml,
+      # so CI on the PR doesn't actually exercise them.
+      actions-major:
+        update-types: ["major"]
 
   - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 5
+    open-pull-requests-limit: 3
     commit-message:
       prefix: "chore"
+      include: "scope"
+    ignore:
+      # `vite` is aliased to @voidzero-dev/vite-plus-core via package.json "overrides".
+      # Dependabot misreads that (it opened "vite 0.3.0 -> 8.2.2"), and it never edits
+      # the override, so bump vite-plus + the override together by hand.
+      - dependency-name: "vite"
+      - dependency-name: "vite-plus"
     groups:
-      bun-dependencies:
-        update-types:
-          - "minor"
-          - "patch"
+      bun-minor-patch:
+        update-types: ["minor", "patch"]
+      bun-major:
+        update-types: ["major"]

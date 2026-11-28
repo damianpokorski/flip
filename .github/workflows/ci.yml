@@ -1,18 +1,29 @@
 name: CI
 
+# Combines what used to be three separate workflows (CI, Release, Docs) into one, so a push
+# to main shows up as a single run with a visible job graph (ci -> release -> docker) instead
+# of a "CI" run and a disconnected "Release" run you had to go find separately. `docs` keeps
+# its own path-filtered gating (via the `changes` job) since it's an independent deploy
+# target (GitHub Pages) that most pushes to main have no reason to touch.
+#
+# One-time repo setup for docs: Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions".
+
 on:
   push:
     branches: [main]
   pull_request:
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 jobs:
+  # ─── CI: build/lint/test/e2e — on every push to main and every PR ──────────────────────────
   ci:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,7 +88,7 @@ jobs:
       - name: Build
         run: bun run build
 
-      # Catches broken frontmatter/links in .articles/ before the Docs workflow deploys them.
+      # Catches broken frontmatter/links in .articles/ before the docs job (below) deploys them.
       - name: Build docs
         run: bun run docs:build
 
@@ -131,3 +142,186 @@ jobs:
         run: |
           docker rm -f flip-ci 2>/dev/null || true
           docker volume rm flip-ci-data 2>/dev/null || true
+
+  # ─── Release: cuts a version with semantic-release — push to main only, after ci passes ───
+  release:
+    needs: ci
+    if: needs.ci.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      packages: write
+    concurrency:
+      group: release-${{ github.workflow }}
+      cancel-in-progress: false
+    outputs:
+      new_release_published: ${{ steps.release.outputs.version != '' }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # semantic-release needs full history to compute the next version
+          fetch-depth: 0
+
+      - name: Read tool versions from mise.toml
+        id: mise
+        run: echo "bun=$(scripts/mise-tool-version.sh bun)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ steps.mise.outputs.bun }}
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bunx semantic-release
+
+  # ─── Docker: builds + pushes the real tagged image — only once a version is published ─────
+  docker:
+    needs: release
+    if: needs.release.result == 'success' && needs.release.outputs.new_release_published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: release-${{ github.workflow }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Compute image tags/labels
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ghcr.io/damianpokorski/flip
+          tags: |
+            type=raw,value=${{ needs.release.outputs.version }}
+            type=raw,value=latest
+
+      - name: Build and push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # ─── Change detection for docs — only push-to-main needs this; workflow_dispatch below
+  # bypasses it entirely (manual docs redeploy shouldn't require a path match). ───────────────
+  changes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history so a diff against github.event.before always has something to diff
+          # against — a shallow clone would fail on an older `before` commit.
+          fetch-depth: 0
+
+      - name: Detect docs-relevant changes
+        id: filter
+        run: |
+          before="${{ github.event.before }}"
+          # All-zero `before` means there's no prior commit to diff against (e.g. the branch
+          # was just created) — default to running docs rather than silently skipping it.
+          if [[ "$before" =~ ^0+$ ]]; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$before" "${{ github.sha }}" | grep -qE '^(\.articles/|apps/docs/|\.github/workflows/ci\.yml)'; then
+            echo "docs=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "docs=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ─── Docs: builds the Astro/Starlight site from .articles/ and deploys it to GitHub Pages.
+  # Independent of the `ci` job on purpose — a docs-only change shouldn't wait on or be
+  # blocked by unrelated app-code CI, and vice versa. ─────────────────────────────────────────
+  docs-build:
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (needs.changes.result == 'success' && needs.changes.outputs.docs == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Matches GitHub's own Pages starter template, which grants pages/id-token at the whole
+    # pipeline's scope rather than deploy-only — configure-pages' exact requirements aren't
+    # documented, so this plays it safe rather than guessing at a tighter split.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read tool versions from mise.toml
+        id: mise
+        run: echo "bun=$(scripts/mise-tool-version.sh bun)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ steps.mise.outputs.bun }}
+
+      - name: Cache Bun install cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Configure Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Build docs
+        run: bun run docs:build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: apps/docs/dist
+
+  docs-deploy:
+    needs: docs-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
