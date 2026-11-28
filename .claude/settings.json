@@ -39,5 +39,19 @@
 			"Bash(gh workflow enable *)",
 			"Bash(gh workflow disable *)"
 		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Write|Edit",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "jq -r '.tool_input.file_path' | { read -r f; export PATH=\"./node_modules/.bin:$PATH\"; biome check --write --files-ignore-unknown=true \"$f\"; } 2>/dev/null || true",
+						"statusMessage": "Formatting with Biome..."
+					}
+				]
+			}
+		]
 	}
 }

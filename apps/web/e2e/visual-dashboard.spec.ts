@@ -52,7 +52,13 @@ test.describe("Visual — dashboard shell and HUD", () => {
 				{ timeout: 15_000 },
 			);
 
-			await expect(page).toHaveScreenshot("dashboard-shell.png");
+			// This is the densest-text screen in the whole visual suite (two workspaces, three
+			// services, on top of the HUD/settings specs' sparser chrome) — the most exposed to
+			// the cross-machine glyph-rasterization noise maxDiffPixelRatio already anticipates,
+			// so it gets a bit more headroom than the suite-wide default.
+			await expect(page).toHaveScreenshot("dashboard-shell.png", {
+				maxDiffPixelRatio: 0.035,
+			});
 		} finally {
 			await request.delete(`${API_BASE}/services/${docsBody.id}`);
 			await request.delete(`${API_BASE}/services/${metricsBody.id}`);

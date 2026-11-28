@@ -35,7 +35,7 @@
 		"check": "biome check --write .",
 		"lint": "biome ci .",
 		"format": "biome format --write .",
-		"staged": "biome check --write --staged",
+		"staged": "scripts/biome-staged.sh",
 		"hooks:setup": "vp config",
 		"release:dry": "semantic-release --dry-run --no-ci",
 		"bootstrap": "vp run --filter @flip/bootstrap start",

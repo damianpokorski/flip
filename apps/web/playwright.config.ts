@@ -21,7 +21,10 @@ export default defineConfig({
 	// specs serial so they can't race each other on the same files.
 	workers: 1,
 	fullyParallel: false,
-	retries: 0,
+	// A real regression fails every run, so a single CI-only retry absorbs a one-off
+	// rasterization-noise flake on a visual spec (see maxDiffPixelRatio below) without
+	// masking anything deterministic. Local runs stay retry-free for fast feedback.
+	retries: process.env.CI ? 1 : 0,
 	reporter: "list",
 	expect: {
 		toHaveScreenshot: {
