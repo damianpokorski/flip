@@ -30,7 +30,8 @@ Start with the three to five you open every day. You can always add more; a shor
 - Press `` ` `` to open the HUD and type a few letters of a name.
 - Give your favourites a **pin** (a single digit, in the service's settings) and jump straight to one by holding `` ` `` and pressing its digit.
 
-![The HUD filtered by the query 'ho', showing only the matching services.](../../../assets/screenshots/hud-filtered.png)
+<img src="/flip/screenshots/hud-filtered.png" alt="The HUD filtered by the query 'ho', showing only the matching services." class="light:sl-hidden" />
+<img src="/flip/screenshots/hud-filtered-day.png" alt="The HUD filtered by the query 'ho', showing only the matching services." class="dark:sl-hidden" />
 
 ## Keep it tidy
 

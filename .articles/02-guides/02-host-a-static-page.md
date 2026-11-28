@@ -43,7 +43,8 @@ services:
 2. Turn on **Serve a local folder instead of a URL**.
 3. Pick `my-page` from the list.
 
-![The service form with the local folder toggle and the site picker.](../../../assets/screenshots/service-edit-local.png)
+<img src="/flip/screenshots/service-edit-local.png" alt="The service form with the local folder toggle and the site picker." class="light:sl-hidden" />
+<img src="/flip/screenshots/service-edit-local-day.png" alt="The service form with the local folder toggle and the site picker." class="dark:sl-hidden" />
 
 ## How it behaves
 

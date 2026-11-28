@@ -4,6 +4,18 @@ description: Fast Local Iframe Panel(s) - one window for every service on your n
 template: splash
 hero:
   tagline: Put every service on your network behind one window, grouped into workspaces, switchable without ever reloading a frame.
+  image:
+    html: |
+      <video class="hero-video light:sl-hidden" autoplay muted loop playsinline aria-hidden="true">
+        <source src="/flip/hero/dashboard-tour.webm" type="video/webm" />
+        <source src="/flip/hero/dashboard-tour.mp4" type="video/mp4" />
+      </video>
+      <video class="hero-video dark:sl-hidden" autoplay muted loop playsinline aria-hidden="true">
+        <source src="/flip/hero/dashboard-tour-day.webm" type="video/webm" />
+        <source src="/flip/hero/dashboard-tour-day.mp4" type="video/mp4" />
+      </video>
+      <img src="/flip/screenshots/dashboard.png" alt="The FLIP dashboard: workspaces on the spine, services in the sidebar, the selected service in the frame." class="hero-video-fallback light:sl-hidden" />
+      <img src="/flip/screenshots/dashboard-day.png" alt="The FLIP dashboard: workspaces on the spine, services in the sidebar, the selected service in the frame." class="hero-video-fallback dark:sl-hidden" />
   actions:
     - text: Get started
       link: /flip/getting-started/install-with-docker/

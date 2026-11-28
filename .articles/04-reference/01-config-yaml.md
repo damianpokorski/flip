@@ -9,7 +9,8 @@ All settings live in `config.yaml`. The generated file has a comment for every f
 
 The **Settings, Config** tab shows this file live:
 
-![Settings, Config: a read-only, colour-coded view of config.yaml.](../../../assets/screenshots/settings-config.png)
+<img src="/flip/screenshots/settings-config.png" alt="Settings, Config: a read-only, colour-coded view of config.yaml." class="light:sl-hidden" />
+<img src="/flip/screenshots/settings-config-day.png" alt="Settings, Config: a read-only, colour-coded view of config.yaml." class="dark:sl-hidden" />
 
 ## Global settings
 

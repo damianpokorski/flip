@@ -56,3 +56,62 @@ h4,
 	font-weight: 500;
 	letter-spacing: 0.01em;
 }
+
+/* Screenshots are captured on the app's own dark/light themes, not the docs site's — a
+   border keeps either one from looking like a borderless hole against the surrounding page. */
+.sl-markdown-content img {
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.5rem;
+}
+
+/* Re-asserts the light/dark screenshot-pair toggle for images inside markdown content.
+   Starlight's own `.sl-markdown-content :is(img, ...) { display: block }` reset lives in
+   `@layer starlight.content`, declared *after* `@layer starlight.utils` (where
+   `.light:sl-hidden`/`.dark:sl-hidden` live) — and layer order always beats specificity across
+   layers, so that later reset silently wins and shows both images in every pair at once,
+   regardless of theme. This rule is deliberately left unlayered: an unlayered normal
+   declaration always beats a layered one no matter which layer, so it wins over
+   `starlight.content`'s reset without having to reopen (and duplicate the exact specificity of)
+   that layer, which is what the hero video rule below does instead — two different fixes for
+   the same underlying gotcha, picked per what's actually fighting over the property here. */
+:root[data-theme="light"] .sl-markdown-content img.light\:sl-hidden {
+	display: none;
+}
+:root[data-theme="dark"] .sl-markdown-content img.dark\:sl-hidden {
+	display: none;
+}
+
+/* Homepage hero: a short looping recording of the real app (HUD search-and-jump, a
+   workspace drag-reorder) — see .articles/README.md's "Hero video" section for how it's
+   generated. Falls back to a static screenshot pair for prefers-reduced-motion, matching the
+   light/dark screenshot pattern used elsewhere in the docs.
+
+   The rules below are reopened inside Starlight's own `starlight.utils` cascade layer (where
+   `.light:sl-hidden`/`.dark:sl-hidden` live) rather than left unlayered. CSS cascade layers
+   always rank an unlayered declaration above every layered one regardless of specificity, so
+   an unlayered `.hero-video { display: block }` here would silently always beat the layered,
+   higher-specificity `[data-theme='light'] .light\:sl-hidden { display: none }` — showing
+   both the dark and light hero videos at once instead of toggling between them. Reopening the
+   same layer puts both rules back on equal footing, where normal specificity (and Starlight's
+   rule has more of it) decides correctly. */
+@layer starlight.utils {
+	.hero-video,
+	.hero-video-fallback {
+		display: block;
+		width: 100%;
+		height: auto;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+	}
+	.hero-video-fallback {
+		display: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.hero-video {
+			display: none;
+		}
+		.hero-video-fallback {
+			display: block;
+		}
+	}
+}

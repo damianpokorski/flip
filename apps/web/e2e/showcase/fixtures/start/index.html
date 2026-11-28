@@ -4,10 +4,20 @@
 <meta charset="utf-8" />
 <title>Start</title>
 <style>
+  /* Catppuccin Mocha, matching FLIP's own default dark theme — this fixture stands in for a
+     locally-hosted page in the showcase/docs screenshots, so it gets a prefers-color-scheme
+     counterpart (Rose Pine Dawn, same pairing used elsewhere in the docs) rather than staying
+     a real-world-realistic but screenshot-unfriendly fixed dark box inside a light capture. */
   body { background: #1e1e2e; color: #cdd6f4; font: 15px system-ui, sans-serif; margin: 0; padding: 2.5rem 3rem; }
   h1 { font-size: 1.1rem; letter-spacing: .06em; text-transform: uppercase; color: #a6adc8; margin: 0 0 1.25rem; }
   a { color: #89b4fa; text-decoration: none; display: block; padding: .35rem 0; font-size: 1.05rem; }
   a:hover { text-decoration: underline; }
+
+  @media (prefers-color-scheme: light) {
+    body { background: #faf4ed; color: #575279; }
+    h1 { color: #797593; }
+    a { color: #56949f; }
+  }
 </style>
 </head>
 <body>

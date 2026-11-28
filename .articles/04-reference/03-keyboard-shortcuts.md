@@ -18,7 +18,8 @@ sidebar:
 
 In the HUD, typing filters services across every workspace.
 
-![Settings, Shortcuts: the fixed list of keyboard shortcuts.](../../../assets/screenshots/settings-shortcuts.png)
+<img src="/flip/screenshots/settings-shortcuts.png" alt="Settings, Shortcuts: the fixed list of keyboard shortcuts." class="light:sl-hidden" />
+<img src="/flip/screenshots/settings-shortcuts-day.png" alt="Settings, Shortcuts: the fixed list of keyboard shortcuts." class="dark:sl-hidden" />
 
 ## Pinning a service
 

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Storage Pool</title>
+<style>
+  :root { --bg:#1a1d23; --card:#20242c; --text:#e2e8f0; --muted:#8893a6; --accent:#3b82f6; --track:#2b3038; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg:#f8fafc; --card:#ffffff; --text:#1e293b; --muted:#64748b; --accent:#2563eb; --track:#e2e8f0; }
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font: 15px system-ui, sans-serif; margin: 0; padding: 2.5rem 3rem; }
+  h1 { font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 1.5rem; font-weight: 600; }
+  .bar-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .bar-track { flex: 1; max-width: 420px; height: 10px; border-radius: 999px; background: var(--track); overflow: hidden; }
+  .bar-fill { height: 100%; width: 68%; background: var(--accent); border-radius: 999px; }
+  .bar-label { font-size: .9rem; color: var(--muted); white-space: nowrap; }
+  table { border-collapse: collapse; width: 100%; max-width: 420px; }
+  th, td { text-align: left; padding: .5rem 0; font-size: .92rem; }
+  th { color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--track); }
+  td { border-bottom: 1px solid var(--track); }
+  .meta { margin-top: 2rem; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <h1>Storage pool</h1>
+  <div class="bar-row">
+    <div class="bar-track"><div class="bar-fill"></div></div>
+    <div class="bar-label">5.4 TB / 8 TB used</div>
+  </div>
+  <table>
+    <tr><th>Volume</th><th>Size</th><th>Status</th></tr>
+    <tr><td>Media</td><td>3.1 TB</td><td>Healthy</td></tr>
+    <tr><td>Backups</td><td>1.8 TB</td><td>Healthy</td></tr>
+    <tr><td>Documents</td><td>512 GB</td><td>Healthy</td></tr>
+  </table>
+  <div class="meta">Uptime: 14 days &middot; 2 disks &middot; RAID 1</div>
+</body>
+</html>
