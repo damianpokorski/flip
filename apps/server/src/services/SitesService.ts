@@ -26,9 +26,15 @@ export class SitesService {
 
 	async getFile(slug: string, subpath: string): Promise<string> {
 		const resolved = this.repo.resolveFile(slug, subpath);
-		if (!resolved || !(await Bun.file(resolved).exists())) {
-			throw new NotFoundError("Site file not found");
-		}
-		return resolved;
+		if (resolved && (await Bun.file(resolved).exists())) return resolved;
+
+		// Multi-page static sites and SPAs with nested client-side routes only have an
+		// index.html at that subdirectory (e.g. "about/index.html"), not at the site root —
+		// resolveFile only defaults to index.html for the bare root path, so fall back to the
+		// same default one level down before giving up.
+		const nested = this.repo.resolveFile(slug, `${subpath}/index.html`);
+		if (nested && (await Bun.file(nested).exists())) return nested;
+
+		throw new NotFoundError("Site file not found");
 	}
 }
