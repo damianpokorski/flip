@@ -222,6 +222,8 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            FLIP_VERSION=${{ needs.release.outputs.version }}
 
   # ─── Change detection for docs — only push-to-main needs this; workflow_dispatch below
   # bypasses it entirely (manual docs redeploy shouldn't require a path match). ───────────────

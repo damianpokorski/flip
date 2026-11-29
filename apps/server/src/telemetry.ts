@@ -25,6 +25,7 @@ export interface TelemetrySources {
 export interface TelemetrySnapshot {
 	status: "ok" | "degraded";
 	problems: string[];
+	version: string;
 	uptimeS: number;
 	rssMb: number;
 	heapMb: number;
@@ -90,6 +91,11 @@ export function telemetrySnapshot(now = Date.now()): TelemetrySnapshot {
 	return {
 		status: problems.length === 0 ? "ok" : "degraded",
 		problems,
+		// Baked into the image at build time from the semantic-release tag (see Dockerfile's
+		// FLIP_VERSION build arg and .github/workflows/ci.yml's docker job); "dev" outside the
+		// built image (local/e2e), so a bug report can be correlated with a real release only
+		// when it's actually possible to.
+		version: process.env.FLIP_VERSION ?? "dev",
 		uptimeS: Math.round(process.uptime()),
 		rssMb: toMb(memory.rss),
 		heapMb: toMb(memory.heapUsed),

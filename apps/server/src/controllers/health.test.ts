@@ -55,6 +55,17 @@ describe("GET /health", () => {
 		expect(typeof body.rssMb).toBe("number");
 	});
 
+	test('reports the FLIP_VERSION env var, falling back to "dev" outside the built image', async () => {
+		// Arrange
+		startTelemetry(sources());
+
+		// Act
+		const { body } = await getHealth();
+
+		// Assert
+		expect(body.version).toBe(process.env.FLIP_VERSION ?? "dev");
+	});
+
 	test("returns 503 degraded when caddy is not running", async () => {
 		// Arrange
 		startTelemetry(sources({ caddyAlive: false }));

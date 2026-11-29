@@ -63,6 +63,11 @@ COPY --from=builder /app/apps/server/package.json    apps/server/
 COPY --from=builder /app/packages/store/package.json packages/store/
 COPY --from=builder /app/packages/env/package.json   packages/env/
 
+# Baked in at build time from the semantic-release tag (see .github/workflows/ci.yml's docker
+# job) so /api/health can report which release a running container actually is — defaults to
+# "dev" for a manually-built image outside that pipeline.
+ARG FLIP_VERSION=dev
+ENV FLIP_VERSION=${FLIP_VERSION}
 ENV NODE_ENV=production
 # Directory inside the /data volume mount where config.yaml (services, workspaces, and
 # settings, all nested in one file) and sites/ live

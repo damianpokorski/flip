@@ -4,6 +4,7 @@ import { telemetrySnapshot } from "../telemetry";
 const HealthReport = t.Object({
 	status: t.Union([t.Literal("ok"), t.Literal("degraded")]),
 	problems: t.Array(t.String()),
+	version: t.String(),
 	uptimeS: t.Number(),
 	rssMb: t.Number(),
 	heapMb: t.Number(),
