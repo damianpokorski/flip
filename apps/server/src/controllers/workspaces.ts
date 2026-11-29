@@ -42,13 +42,17 @@ export const workspacesController = new Elysia({ prefix: "/workspaces" })
 	})
 	.post("/", ({ body }) => service.create(body), {
 		body: "WorkspaceBody",
-		response: "Workspace",
+		response: { 200: "Workspace", 400: "BadRequestError" },
 		detail: { summary: "Create a new workspace", tags: ["workspaces"] },
 	})
 	.put("/:id", ({ params: { id }, body }) => service.update(id, body), {
 		params: t.Object({ id: t.String() }),
 		body: "WorkspaceBody",
-		response: { 200: "Workspace", 404: "NotFoundError" },
+		response: {
+			200: "Workspace",
+			400: "BadRequestError",
+			404: "NotFoundError",
+		},
 		detail: { summary: "Update a workspace", tags: ["workspaces"] },
 	})
 	.delete("/:id", ({ params: { id } }) => service.delete(id), {

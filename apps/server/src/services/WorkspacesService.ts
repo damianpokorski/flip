@@ -25,6 +25,7 @@ export class WorkspacesService {
 	}
 
 	async create(data: NewWorkspace) {
+		await this.assertLabelAvailable(data.label);
 		const workspace = await this.repo.create(data);
 		notifyDataChanged();
 		return workspace;
@@ -32,10 +33,28 @@ export class WorkspacesService {
 
 	async update(id: string, data: WorkspaceBody) {
 		await this.getById(id);
+		await this.assertLabelAvailable(data.label, id);
 		const workspace = await this.repo.update(id, data);
 		notifyDataChanged();
 		// biome-ignore lint/style/noNonNullAssertion: getById above already confirmed existence
 		return workspace!;
+	}
+
+	// Two workspaces sharing a 2-character spine label would be visually indistinguishable in
+	// the UI (Spine.svelte renders the label as-is, with no disambiguating index) — this is a
+	// business-rule check (not a not-found check), so it belongs here rather than in the
+	// repository per CLAUDE.md's layering rule.
+	private async assertLabelAvailable(
+		label: string,
+		excludingId?: string,
+	): Promise<void> {
+		const existing = await this.repo.findAll();
+		const taken = existing.some(
+			(workspace) => workspace.id !== excludingId && workspace.label === label,
+		);
+		if (taken) {
+			throw new BadRequestError(`Workspace label "${label}" is already in use`);
+		}
 	}
 
 	// Reassigns member services to the next remaining workspace (by order) rather than

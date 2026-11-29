@@ -147,6 +147,53 @@ describe("WorkspacesService.create/update", () => {
 		// Assert
 		expect(result.name).toBe("Renamed");
 	});
+
+	test("create throws BadRequestError when the label is already used by another workspace", async () => {
+		// Arrange
+		workspacesRepo = fakeWorkspacesRepo([workspace("default")]);
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		service = new WorkspacesService(workspacesRepo as any);
+
+		// Act & Assert
+		await expect(
+			service.create({ name: "Duplicate", label: "DE" }),
+		).rejects.toThrow(BadRequestError);
+		expect(workspacesRepo.create).not.toHaveBeenCalled();
+	});
+
+	test("update throws BadRequestError when changing the label to one another workspace already has", async () => {
+		// Arrange
+		workspacesRepo = fakeWorkspacesRepo([
+			workspace("default"),
+			workspace("media"),
+		]);
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		service = new WorkspacesService(workspacesRepo as any);
+
+		// Act & Assert
+		await expect(
+			service.update("default", { name: "Default", label: "ME" }),
+		).rejects.toThrow(BadRequestError);
+		expect(workspacesRepo.update).not.toHaveBeenCalled();
+	});
+
+	test("update allows a workspace to keep its own existing label", async () => {
+		// Arrange
+		workspacesRepo.update.mockResolvedValue(workspace("default"));
+
+		// Act
+		const result = await service.update("default", {
+			name: "Default",
+			label: "DE",
+		});
+
+		// Assert
+		expect(result.id).toBe("default");
+		expect(workspacesRepo.update).toHaveBeenCalledWith("default", {
+			name: "Default",
+			label: "DE",
+		});
+	});
 });
 
 describe("WorkspacesService.reorder", () => {
