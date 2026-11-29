@@ -14,7 +14,20 @@ export const env = createEnv({
 		// Unset (the default) means: no CORS headers in production — the SPA is served same-origin
 		// through Caddy, so cross-origin access has no legitimate use — and Vite's dev origin
 		// (http://localhost:5173) in development, where the SPA and API are separate origins.
-		CORS_ORIGIN: z.url().optional(),
+		// Accepts a single origin or a comma-separated list, for homelab setups that reach
+		// FLIP's API from more than one LAN hostname.
+		CORS_ORIGIN: z
+			.string()
+			.optional()
+			.transform((value) =>
+				value
+					? value
+							.split(",")
+							.map((origin) => origin.trim())
+							.filter(Boolean)
+					: undefined,
+			)
+			.pipe(z.array(z.url()).optional()),
 		NODE_ENV: z
 			.enum(["development", "production", "test"])
 			.default("development"),
@@ -22,12 +35,14 @@ export const env = createEnv({
 		// the sole externally-reachable entrypoint in both dev and prod, so this is never meant
 		// to be published/reached directly (see apps/server/src/index.ts's loopback bind).
 		PORT: z.coerce.number().int().positive().default(3000),
-		HEALTH_CHECK_INTERVAL_MS: z.coerce
-			.number()
-			.int()
-			.positive()
-			.default(30_000),
-		HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().positive().default(5_000),
+		// Scheduler tick granularity for HealthCheckService — how often it polls to see whether
+		// any service's own `every` interval has elapsed, not a per-service check interval
+		// itself (that's each service's `every` field in config.yaml). Lower this for
+		// finer-grained `every` values than the default tick allows; raise it to reduce
+		// scheduler overhead. The per-check *timeout* is `healthCheckTimeoutMs` in config.yaml,
+		// not an env var — it's a per-install business setting, not infra tuning, so it lives
+		// with the rest of the human-edited config instead of here.
+		HEALTH_CHECK_INTERVAL_MS: z.coerce.number().int().positive().default(5_000),
 		// Base domain for FLIP's embedded per-service header-stripping proxy, e.g.
 		// "flip.home.lan" — a service with `proxyHeaders: true` is addressed at
 		// "<id>.<PROXY_DOMAIN>:<port>", where <port> is Caddy's fixed published port (80 in
@@ -48,3 +63,29 @@ export const env = createEnv({
 	skipValidation: !!process.env.SKIP_ENV_VALIDATION,
 	emptyStringAsUndefined: true,
 });
+
+// Caddy's own published port — fixed by mode, not configurable (mirrors
+// CaddyProxyService.resolveProxyPort; duplicated as a literal here rather than imported, since
+// apps/server depends on this package, not the other way around).
+const CADDY_PROXY_PORT = env.NODE_ENV === "production" ? 80 : 8080;
+
+// Per-field zod schemas above can each validate PORT/CADDY_ADMIN_PORT in isolation but can't
+// see each other, so a collision between them (or with Caddy's own fixed proxy port) would
+// otherwise only surface as a confusing "address already in use" at listen time. Skipped
+// alongside the rest of validation when SKIP_ENV_VALIDATION is set.
+if (!process.env.SKIP_ENV_VALIDATION) {
+	const ports: Array<[name: string, port: number]> = [
+		["PORT", env.PORT],
+		["CADDY_ADMIN_PORT", env.CADDY_ADMIN_PORT],
+		["Caddy's own proxy port", CADDY_PROXY_PORT],
+	];
+	for (const [i, [nameA, portA]] of ports.entries()) {
+		for (const [nameB, portB] of ports.slice(i + 1)) {
+			if (portA === portB) {
+				throw new Error(
+					`Port collision: ${nameA} and ${nameB} are both ${portA}. Set distinct ports.`,
+				);
+			}
+		}
+	}
+}

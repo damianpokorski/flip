@@ -29,8 +29,9 @@ const UNKNOWN_HEALTH: HealthStatus = {
 // service's target URL once its own `every` interval has elapsed. Status is kept in memory
 // only — deliberately never persisted to YAML, so config files stay stable/human-diffable
 // and don't race with the file watcher. Status resets to "unknown"-shaped (down/null) on
-// every restart, which is an accepted tradeoff for a personal-scale tool.
-export const TICK_MS = 5_000;
+// every restart, which is an accepted tradeoff for a personal-scale tool. Tick granularity is
+// configurable via HEALTH_CHECK_INTERVAL_MS (see packages/env) rather than hardcoded.
+export const TICK_MS = env.HEALTH_CHECK_INTERVAL_MS;
 
 export class HealthCheckService {
 	private readonly statuses = new Map<string, HealthRecord>();

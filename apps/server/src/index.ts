@@ -62,10 +62,11 @@ process.on("SIGINT", shutdown);
 let fullstack = new Elysia({});
 
 // Production is same-origin (SPA and API both behind Caddy), so CORS is only attached there
-// when CORS_ORIGIN is set explicitly; dev falls back to Vite's origin.
+// when CORS_ORIGIN is set explicitly; dev falls back to Vite's origin. CORS_ORIGIN may list
+// more than one origin (comma-separated), which @elysiajs/cors accepts as a string array.
 const corsOrigin =
 	env.CORS_ORIGIN ??
-	(env.NODE_ENV === "production" ? undefined : "http://localhost:5173");
+	(env.NODE_ENV === "production" ? undefined : ["http://localhost:5173"]);
 fullstack.use(
 	corsOrigin ? router.use(cors({ origin: corsOrigin, methods: "*" })) : router,
 );
