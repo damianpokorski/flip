@@ -10,7 +10,17 @@ export class ConfigService {
 		return this.enrich(await this.repo.get());
 	}
 
-	async update(patch: Pick<Config, "theme">) {
+	// Every writable scalar setting except `proxySecret` (rotated only via
+	// /proxy-secret/regenerate, never through a plain PATCH) — see ConfigPatchModel in the
+	// controller for the matching request-body bounds.
+	async update(
+		patch: Partial<
+			Pick<
+				Config,
+				"theme" | "healthCheckTimeoutMs" | "maxParallelFrameLoads" | "uiScale"
+			>
+		>,
+	) {
 		return this.enrich(await this.repo.update(patch));
 	}
 

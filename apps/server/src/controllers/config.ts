@@ -28,6 +28,20 @@ const ConfigModel = t.Object({
 	theme: ThemeModel,
 });
 
+// Every writable scalar setting except `proxySecret`, which only ever changes via the
+// dedicated /proxy-secret/regenerate endpoint below, never through a plain PATCH. Bounds here
+// mirror packages/store/src/schemas/config.ts's zod schema, so a bad value is rejected as a 422
+// at the HTTP boundary instead of reaching @flip/store's own zod validation (which would throw
+// an unhandled error and surface as a 500).
+const ConfigPatchModel = t.Partial(
+	t.Object({
+		theme: ThemeModel,
+		healthCheckTimeoutMs: t.Integer({ minimum: 1 }),
+		maxParallelFrameLoads: t.Integer({ minimum: 1 }),
+		uiScale: t.Number({ minimum: 0.5, maximum: 2 }),
+	}),
+);
+
 const RawFileModel = t.Object({
 	content: t.String(),
 	updatedAt: t.String(),
@@ -42,6 +56,7 @@ const service = new ConfigService(new ConfigRepository());
 export const configController = new Elysia({ prefix: "/config" })
 	.model({
 		Config: ConfigModel,
+		ConfigPatch: ConfigPatchModel,
 		RawFile: RawFileModel,
 		ProxySecretRegenerateResult: ProxySecretRegenerateResultModel,
 	})
@@ -60,7 +75,7 @@ export const configController = new Elysia({ prefix: "/config" })
 		},
 	)
 	.patch("/", ({ body }) => service.update(body), {
-		body: t.Object({ theme: ThemeModel }),
+		body: "ConfigPatch",
 		response: "Config",
 		detail: { summary: "Update app configuration", tags: ["config"] },
 	})

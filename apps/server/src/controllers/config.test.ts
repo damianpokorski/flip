@@ -116,6 +116,79 @@ describe("PATCH /config", () => {
 		expect(response.status).toBe(422);
 		expect(updateMock).not.toHaveBeenCalled();
 	});
+
+	test("accepts a patch covering healthCheckTimeoutMs, maxParallelFrameLoads, and uiScale", async () => {
+		// Arrange
+		const patch = {
+			healthCheckTimeoutMs: 10_000,
+			maxParallelFrameLoads: 5,
+			uiScale: 1.25,
+		};
+		updateMock.mockResolvedValue({ ...sampleConfig, ...patch });
+
+		// Act
+		const response = await configController.handle(
+			new Request("http://localhost/config", {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(patch),
+			}),
+		);
+		const body = await response.json();
+
+		// Assert
+		expect(response.status).toBe(200);
+		expect(updateMock).toHaveBeenCalledWith(patch);
+		expect(body).toMatchObject(patch);
+	});
+
+	test("rejects a uiScale outside the 0.5-2 bound", async () => {
+		// Act
+		const response = await configController.handle(
+			new Request("http://localhost/config", {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ uiScale: 5 }),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(422);
+		expect(updateMock).not.toHaveBeenCalled();
+	});
+
+	test("rejects a non-positive maxParallelFrameLoads", async () => {
+		// Act
+		const response = await configController.handle(
+			new Request("http://localhost/config", {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ maxParallelFrameLoads: 0 }),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(422);
+		expect(updateMock).not.toHaveBeenCalled();
+	});
+
+	test("accepts an empty patch", async () => {
+		// Arrange
+		updateMock.mockResolvedValue(sampleConfig);
+
+		// Act
+		const response = await configController.handle(
+			new Request("http://localhost/config", {
+				method: "PATCH",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({}),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(200);
+		expect(updateMock).toHaveBeenCalledWith({});
+	});
 });
 
 describe("GET /config/raw", () => {

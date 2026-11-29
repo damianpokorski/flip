@@ -154,6 +154,29 @@ describe("ConfigService.update", () => {
 		// Assert
 		expect(result).not.toHaveProperty("proxySecret");
 	});
+
+	test("accepts a patch covering more than just theme", async () => {
+		// Arrange
+		const repo = fakeRepo({
+			healthCheckTimeoutMs: 5000,
+			maxParallelFrameLoads: 3,
+			uiScale: 1,
+		});
+		// biome-ignore lint/suspicious/noExplicitAny: fake intentionally implements a subset
+		const service = new ConfigService(repo as any);
+		const patch = {
+			healthCheckTimeoutMs: 10_000,
+			maxParallelFrameLoads: 5,
+			uiScale: 1.25,
+		};
+
+		// Act
+		const result = await service.update(patch);
+
+		// Assert
+		expect(repo.update).toHaveBeenCalledWith(patch);
+		expect(result).toMatchObject(patch);
+	});
 });
 
 describe("ConfigService.readRaw", () => {
