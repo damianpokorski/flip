@@ -49,15 +49,27 @@ startTelemetry({
 	healthTickStaleMs: TICK_MS * 6,
 });
 
-const shutdown = async (signal: NodeJS.Signals) => {
-	console.log(`[server] ${signal} received, shutting down`);
+const shutdown = async (reason: string, exitCode: number) => {
+	console.log(`[server] ${reason}, shutting down`);
 	stopTelemetry();
 	healthCheckService.stop();
 	await caddyProxyService.stop();
-	process.exit(0);
+	process.exit(exitCode);
 };
-process.on("SIGTERM", shutdown);
-process.on("SIGINT", shutdown);
+process.on("SIGTERM", () => shutdown("SIGTERM received", 0));
+process.on("SIGINT", () => shutdown("SIGINT received", 0));
+// Without these, a stray unhandled rejection/exception anywhere in the process would crash it
+// without going through the graceful-shutdown path above — leaving caddy running as an orphan
+// subprocess instead of being stopped cleanly. Exit code 1 (unlike the signal handlers' 0)
+// since this is an actual failure, not a requested shutdown.
+process.on("uncaughtException", (err) => {
+	console.error("[server] uncaughtException", err);
+	shutdown("uncaughtException", 1);
+});
+process.on("unhandledRejection", (reason) => {
+	console.error("[server] unhandledRejection", reason);
+	shutdown("unhandledRejection", 1);
+});
 
 let fullstack = new Elysia({});
 

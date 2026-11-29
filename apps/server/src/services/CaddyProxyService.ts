@@ -30,6 +30,10 @@ export function resolveProxyPort(mode: "dev" | "prod"): number {
 const MAX_LEARNED_HOSTS = 8;
 // See the global options block in buildCaddyfile.
 const RELOAD_GRACE_PERIOD = "10s";
+// How long stop() waits for caddy to exit after SIGTERM before escalating to SIGKILL — a
+// wedged caddy process would otherwise hang the server's own graceful shutdown indefinitely,
+// past Docker's `docker stop` grace period.
+const STOP_TIMEOUT_MS = 5_000;
 const HOST_PATTERN =
 	/^(?:[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?|\[[0-9a-f:]+\])(?::\d{1,5})?$/;
 
@@ -409,11 +413,28 @@ export class CaddyProxyService {
 		await this.reloadWithRetry(await this.repo.findAll());
 	}
 
-	async stop(): Promise<void> {
+	// timeoutMs is a parameter (defaulting to the module constant) rather than hardcoded so
+	// tests can exercise the SIGKILL-escalation path without a real multi-second wait.
+	async stop(timeoutMs = STOP_TIMEOUT_MS): Promise<void> {
 		if (!this.process) return;
 		this.stopping = true;
-		this.process.kill();
-		await this.process.exited;
+		const spawned = this.process;
+		spawned.kill();
+		let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+		const exitedInTime = await Promise.race([
+			spawned.exited.then(() => true),
+			new Promise<boolean>((resolve) => {
+				timeoutHandle = setTimeout(() => resolve(false), timeoutMs);
+			}),
+		]);
+		clearTimeout(timeoutHandle);
+		if (!exitedInTime) {
+			console.error(
+				`[CaddyProxyService] caddy didn't exit within ${timeoutMs}ms of SIGTERM — sending SIGKILL`,
+			);
+			spawned.kill("SIGKILL");
+			await spawned.exited;
+		}
 		this.alive = false;
 		this.process = undefined;
 	}

@@ -876,6 +876,38 @@ describe("CaddyProxyService", () => {
 		expect(killMock).toHaveBeenCalled();
 	});
 
+	test("stop() escalates to SIGKILL if caddy doesn't exit within the timeout", async () => {
+		// Arrange
+		// exited only resolves once SIGKILL is sent — simulates a wedged caddy process that
+		// ignores the first (default-signal) kill() call.
+		let resolveExited: (code: number) => void = () => {};
+		const exited = new Promise<number>((resolve) => {
+			resolveExited = resolve;
+		});
+		const killMock = mock((signal?: string) => {
+			if (signal === "SIGKILL") resolveExited(137);
+		});
+		Bun.spawn = mock(() => ({
+			kill: killMock,
+			exited,
+		})) as unknown as typeof Bun.spawn;
+		global.fetch = (async () =>
+			new Response("", { status: 200 })) as unknown as typeof fetch;
+		const repo = { findAll: async () => [] };
+		const proxy = new CaddyProxyService(
+			repo as never,
+			fakeConfigRepo() as never,
+		);
+		await proxy.start();
+
+		// Act
+		await proxy.stop(10);
+
+		// Assert
+		expect(killMock).toHaveBeenCalledTimes(2);
+		expect(killMock.mock.calls[1]?.[0]).toBe("SIGKILL");
+	});
+
 	test("regenerateSecret() persists a new secret, changing every subsequent label", async () => {
 		// Arrange
 		global.fetch = (async () =>
