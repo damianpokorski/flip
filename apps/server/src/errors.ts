@@ -74,8 +74,12 @@ export const errorPlugin = new Elysia({ name: "error-plugin" })
 			return { message: error.message };
 		}
 		// Unexpected (non-HttpError, non-validation) failures: log the full error
-		// server-side, but don't leak internal details to the client.
+		// server-side, but don't leak internal details to the client — mapped through
+		// InternalServerError itself (rather than inlined status/message literals) so every
+		// HttpError subclass is actually exercised by this plugin, consistent with the
+		// "extend HttpError" pattern the other branches already follow.
 		console.error(error);
-		set.status = 500;
-		return { message: "Internal Server Error" };
+		const internalError = new InternalServerError();
+		set.status = internalError.status;
+		return { message: internalError.message };
 	});
