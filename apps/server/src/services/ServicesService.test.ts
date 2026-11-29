@@ -316,6 +316,52 @@ describe("ServicesService.update/delete", () => {
 		expect(result.name).toBe("Bye");
 		expect(servicesRepo.delete).toHaveBeenCalledWith("1");
 	});
+
+	test("deleteMany removes every requested service and returns them all", async () => {
+		// Arrange
+		const servicesRepo = fakeServicesRepo([
+			service({ id: "1", name: "One" }),
+			service({ id: "2", name: "Two" }),
+		]);
+		const workspacesRepo = fakeWorkspacesRepo();
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		const svc = new ServicesService(servicesRepo as any, workspacesRepo as any);
+
+		// Act
+		const result = await svc.deleteMany(["1", "2"]);
+
+		// Assert
+		expect(result.map((s) => s.name)).toEqual(["One", "Two"]);
+		expect(servicesRepo.delete).toHaveBeenCalledWith("1");
+		expect(servicesRepo.delete).toHaveBeenCalledWith("2");
+	});
+
+	test("deleteMany throws NotFoundError naming every missing id, without deleting any", async () => {
+		// Arrange
+		const servicesRepo = fakeServicesRepo([service({ id: "1" })]);
+		const workspacesRepo = fakeWorkspacesRepo();
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		const svc = new ServicesService(servicesRepo as any, workspacesRepo as any);
+
+		// Act & Assert
+		await expect(svc.deleteMany(["1", "bogus"])).rejects.toThrow(/bogus/);
+		expect(servicesRepo.delete).not.toHaveBeenCalled();
+	});
+
+	test("deleteMany de-duplicates repeated ids", async () => {
+		// Arrange
+		const servicesRepo = fakeServicesRepo([service({ id: "1" })]);
+		const workspacesRepo = fakeWorkspacesRepo();
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		const svc = new ServicesService(servicesRepo as any, workspacesRepo as any);
+
+		// Act
+		const result = await svc.deleteMany(["1", "1"]);
+
+		// Assert
+		expect(result).toHaveLength(1);
+		expect(servicesRepo.delete).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("ServicesService.reorder", () => {

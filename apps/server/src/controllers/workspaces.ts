@@ -63,4 +63,16 @@ export const workspacesController = new Elysia({ prefix: "/workspaces" })
 			404: "NotFoundError",
 		},
 		detail: { summary: "Delete a workspace", tags: ["workspaces"] },
+	})
+	// All-or-nothing: 404s (naming every missing id) rather than deleting whichever ids did
+	// exist, and 400s if the batch would empty every workspace — same guard delete() already
+	// has for a single workspace, generalized to the whole batch.
+	.delete("/", ({ body }) => service.deleteMany(body.ids), {
+		body: t.Object({ ids: t.Array(t.String()) }),
+		response: {
+			200: "WorkspaceList",
+			400: "BadRequestError",
+			404: "NotFoundError",
+		},
+		detail: { summary: "Delete multiple workspaces", tags: ["workspaces"] },
 	});

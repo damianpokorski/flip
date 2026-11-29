@@ -64,6 +64,24 @@ If it does misbehave, `GET /api/health` returns a diagnostics snapshot: uptime, 
 
 Open `config.yaml` (inside the `flip-data` volume, or `./data/` if bind-mounted) in an editor while FLIP is running — changes are picked up live and pushed to any open browser tab. Each field is documented with a comment in the generated file, and each service is nested under the `workspaces` entry it belongs to. CRUD actions taken through the Settings UI write back to the same file, preserving comments on entries you didn't touch. `Settings → Config` shows a live, read-only, syntax-colored view of the actual file on disk.
 
+### Backing up and restoring
+
+All of FLIP's state lives in one file, `config.yaml` (plus whatever you've put under `sites/`, if you're [hosting local static sites](#hosting-local-static-sites)) — there's no database to dump. Back it up by copying it like any other file, any time, even while FLIP is running; every write is atomic (temp file + rename), so a backup never catches a half-written file:
+
+```bash
+docker cp flip:/data/config.yaml ./config.yaml.bak
+```
+
+To restore, stop the container first (so nothing writes to the file while you're replacing it), swap the file back in, then start it again:
+
+```bash
+docker stop flip
+docker cp ./config.yaml.bak flip:/data/config.yaml
+docker start flip
+```
+
+A cron job wrapping the first command (or simply backing up the whole `flip-data` volume) is all a periodic backup needs.
+
 ---
 
 ## Deploying behind a reverse proxy

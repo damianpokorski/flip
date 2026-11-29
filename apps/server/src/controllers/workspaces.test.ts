@@ -5,6 +5,7 @@ const getByIdMock = mock();
 const createMock = mock();
 const updateMock = mock();
 const deleteMock = mock();
+const deleteManyMock = mock();
 const reorderMock = mock();
 const allServiceMocks = [
 	getAllMock,
@@ -12,6 +13,7 @@ const allServiceMocks = [
 	createMock,
 	updateMock,
 	deleteMock,
+	deleteManyMock,
 	reorderMock,
 ];
 
@@ -22,6 +24,7 @@ mock.module("../services/WorkspacesService", () => ({
 		create = createMock;
 		update = updateMock;
 		delete = deleteMock;
+		deleteMany = deleteManyMock;
 		reorder = reorderMock;
 	},
 }));
@@ -150,6 +153,66 @@ describe("DELETE /workspaces/:id", () => {
 		// Assert
 		expect(response.status).toBe(200);
 		expect(body).toEqual(sampleWorkspace);
+	});
+});
+
+describe("DELETE /workspaces", () => {
+	test("deletes every requested workspace and returns the list", async () => {
+		// Arrange
+		deleteManyMock.mockResolvedValue([sampleWorkspace]);
+
+		// Act
+		const response = await workspacesController.handle(
+			new Request("http://localhost/workspaces", {
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: ["default"] }),
+			}),
+		);
+		const body = await response.json();
+
+		// Assert
+		expect(response.status).toBe(200);
+		expect(body).toEqual([sampleWorkspace]);
+		expect(deleteManyMock).toHaveBeenCalledWith(["default"]);
+	});
+
+	test("maps BadRequestError to a 400 when the batch would empty every workspace", async () => {
+		// Arrange
+		deleteManyMock.mockRejectedValue(
+			new BadRequestError("Cannot delete every remaining workspace"),
+		);
+
+		// Act
+		const response = await workspacesController.handle(
+			new Request("http://localhost/workspaces", {
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: ["default", "media"] }),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(400);
+	});
+
+	test("maps NotFoundError to a 404", async () => {
+		// Arrange
+		deleteManyMock.mockRejectedValue(
+			new NotFoundError("Workspace(s) not found: bogus"),
+		);
+
+		// Act
+		const response = await workspacesController.handle(
+			new Request("http://localhost/workspaces", {
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: ["bogus"] }),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(404);
 	});
 });
 

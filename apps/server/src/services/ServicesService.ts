@@ -135,6 +135,25 @@ export class ServicesService {
 		return this.toApi(service!);
 	}
 
+	// All-or-nothing: every id must exist before any deletion happens, same as reorder()'s
+	// up-front id-set check — avoids a partial bulk delete where some ids silently succeeded
+	// and others didn't. Reuses delete() per id rather than a dedicated repository method,
+	// since this is a thin loop over already-tested logic, not a new write path.
+	async deleteMany(ids: string[]) {
+		const uniqueIds = [...new Set(ids)];
+		const existing = await this.repo.findAll();
+		const existingIds = new Set(existing.map((svc) => svc.id));
+		const missing = uniqueIds.filter((id) => !existingIds.has(id));
+		if (missing.length > 0) {
+			throw new NotFoundError(`Service(s) not found: ${missing.join(", ")}`);
+		}
+		const deleted = [];
+		for (const id of uniqueIds) {
+			deleted.push(await this.delete(id));
+		}
+		return deleted;
+	}
+
 	// Served on the proxied origin via Caddy's /__flip/seed rewrite — see renderSeedPage. Reads
 	// the service fresh on every frame load, so an edited injection applies on the next load
 	// without waiting on a Caddy reload.

@@ -5,6 +5,7 @@ const getByIdMock = mock();
 const createMock = mock();
 const updateMock = mock();
 const deleteMock = mock();
+const deleteManyMock = mock();
 const reorderMock = mock();
 const probeMock = mock();
 const seedPageMock = mock();
@@ -14,6 +15,7 @@ const allServiceMocks = [
 	createMock,
 	updateMock,
 	deleteMock,
+	deleteManyMock,
 	reorderMock,
 	probeMock,
 	seedPageMock,
@@ -28,6 +30,7 @@ mock.module("../services/ServicesService", () => ({
 		create = createMock;
 		update = updateMock;
 		delete = deleteMock;
+		deleteMany = deleteManyMock;
 		reorder = reorderMock;
 		seedPage = seedPageMock;
 	},
@@ -340,6 +343,47 @@ describe("DELETE /services/:id", () => {
 		// Assert
 		expect(response.status).toBe(200);
 		expect(body).toEqual(sampleService);
+	});
+});
+
+describe("DELETE /services", () => {
+	test("deletes every requested service and returns the list", async () => {
+		// Arrange
+		deleteManyMock.mockResolvedValue([sampleService]);
+
+		// Act
+		const response = await servicesController.handle(
+			new Request("http://localhost/services", {
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: ["1"] }),
+			}),
+		);
+		const body = await response.json();
+
+		// Assert
+		expect(response.status).toBe(200);
+		expect(body).toEqual([sampleService]);
+		expect(deleteManyMock).toHaveBeenCalledWith(["1"]);
+	});
+
+	test("maps NotFoundError to a 404", async () => {
+		// Arrange
+		deleteManyMock.mockRejectedValue(
+			new NotFoundError("Service(s) not found: bogus"),
+		);
+
+		// Act
+		const response = await servicesController.handle(
+			new Request("http://localhost/services", {
+				method: "DELETE",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ ids: ["bogus"] }),
+			}),
+		);
+
+		// Assert
+		expect(response.status).toBe(404);
 	});
 });
 

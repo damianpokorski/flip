@@ -74,6 +74,31 @@ export class WorkspacesService {
 		return deleted ?? workspace;
 	}
 
+	// All-or-nothing: every id must exist, and at least one workspace must remain once they're
+	// all gone, checked up front rather than discovered mid-loop via delete()'s own "last
+	// workspace" guard — same reasoning as reorder()'s up-front id-set check. Reuses delete()
+	// per id (its cascade reassignment recalculates the fallback target fresh on each call, so
+	// services cascade correctly through a multi-hop chain when several workspaces in the
+	// batch reassign to each other in turn).
+	async deleteMany(ids: string[]) {
+		const uniqueIds = [...new Set(ids)];
+		const existing = await this.repo.findAll();
+		const existingIds = new Set(existing.map((w) => w.id));
+		const missing = uniqueIds.filter((id) => !existingIds.has(id));
+		if (missing.length > 0) {
+			throw new NotFoundError(`Workspace(s) not found: ${missing.join(", ")}`);
+		}
+		const remaining = existing.filter((w) => !uniqueIds.includes(w.id));
+		if (remaining.length === 0) {
+			throw new BadRequestError("Cannot delete every remaining workspace");
+		}
+		const deleted = [];
+		for (const id of uniqueIds) {
+			deleted.push(await this.delete(id));
+		}
+		return deleted;
+	}
+
 	async reorder(ids: string[]) {
 		const current = await this.repo.findAll();
 		const currentIds = new Set(current.map((workspace) => workspace.id));

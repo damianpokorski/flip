@@ -204,4 +204,11 @@ export const servicesController = new Elysia({ prefix: "/services" })
 		params: t.Object({ id: t.String() }),
 		response: { 200: "Service", 404: "NotFoundError" },
 		detail: { summary: "Delete a service", tags: ["services"] },
+	})
+	// All-or-nothing: 404s (naming every missing id) rather than deleting whichever ids did
+	// exist, so a typo'd id in the batch can't silently leave the rest partially done.
+	.delete("/", ({ body }) => service.deleteMany(body.ids), {
+		body: t.Object({ ids: t.Array(t.String()) }),
+		response: { 200: "ServiceList", 404: "NotFoundError" },
+		detail: { summary: "Delete multiple services", tags: ["services"] },
 	});

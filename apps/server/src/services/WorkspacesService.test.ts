@@ -64,6 +64,49 @@ describe("WorkspacesService.delete", () => {
 		await expect(service.delete("missing")).rejects.toThrow(NotFoundError);
 		expect(workspacesRepo.deleteWithCascade).not.toHaveBeenCalled();
 	});
+
+	test("deleteMany cascades through every requested workspace, leaving the rest intact", async () => {
+		// Arrange — three workspaces, deleting two of them must still leave one remaining
+		workspacesRepo = fakeWorkspacesRepo([
+			workspace("default"),
+			workspace("media"),
+			workspace("extra"),
+		]);
+		// biome-ignore lint/suspicious/noExplicitAny: fakes intentionally implement a subset
+		service = new WorkspacesService(workspacesRepo as any);
+
+		// Act
+		const result = await service.deleteMany(["default", "media"]);
+
+		// Assert
+		expect(result.map((w) => w.id)).toEqual(["default", "media"]);
+		expect(workspacesRepo.deleteWithCascade).toHaveBeenCalledTimes(2);
+	});
+
+	test("deleteMany throws NotFoundError naming every missing id, without deleting any", async () => {
+		// Act & Assert
+		await expect(service.deleteMany(["default", "bogus"])).rejects.toThrow(
+			/bogus/,
+		);
+		expect(workspacesRepo.deleteWithCascade).not.toHaveBeenCalled();
+	});
+
+	test("deleteMany refuses to delete every remaining workspace", async () => {
+		// Act & Assert
+		await expect(service.deleteMany(["default", "media"])).rejects.toThrow(
+			BadRequestError,
+		);
+		expect(workspacesRepo.deleteWithCascade).not.toHaveBeenCalled();
+	});
+
+	test("deleteMany de-duplicates repeated ids", async () => {
+		// Act
+		const result = await service.deleteMany(["default", "default"]);
+
+		// Assert
+		expect(result).toHaveLength(1);
+		expect(workspacesRepo.deleteWithCascade).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("WorkspacesService.getAll/getById", () => {
