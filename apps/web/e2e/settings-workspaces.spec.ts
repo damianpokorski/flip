@@ -166,3 +166,101 @@ test.describe("Settings — workspaces board drag-and-drop", () => {
 		}
 	});
 });
+
+test.describe("Settings — workspace CRUD", () => {
+	test("create, rename, and delete a workspace, cascading its service elsewhere", async ({
+		page,
+		request,
+	}) => {
+		await page.goto("/settings/workspaces");
+
+		// Create
+		await page.getByTestId("add-workspace-btn").click();
+		await page.getByTestId("new-workspace-name-input").fill("E2E Workspace");
+		await page.getByTestId("new-workspace-label-input").fill("WC");
+		await page.getByTestId("save-new-workspace-btn").click();
+
+		await expect(
+			page
+				.getByTestId("workspace-column-name")
+				.filter({ hasText: "E2E Workspace" }),
+		).toBeVisible();
+
+		// Fetch the id the UI-created workspace got, so a service can be seeded into it
+		// to verify the delete-cascade below.
+		const created = await request.get(`${API_BASE}/workspaces`);
+		const createdBody = (await created.json()) as {
+			id: string;
+			name: string;
+		}[];
+		const workspaceId = createdBody.find((w) => w.name === "E2E Workspace")?.id;
+		if (!workspaceId) throw new Error("created workspace not found");
+
+		const service = await request.post(`${API_BASE}/services`, {
+			data: {
+				name: "Cascading Service",
+				mark: "CS",
+				hue: "teal",
+				host: "cascading.example.com",
+				url: "https://cascading.example.com",
+				ws: workspaceId,
+			},
+		});
+		expect(service.ok()).toBeTruthy();
+		const serviceBody = await service.json();
+
+		try {
+			await page.reload();
+			const columnBody = page.locator(
+				`[data-testid="workspace-column"][data-workspace-id="${workspaceId}"]`,
+			);
+			await expect(columnBody).toBeVisible();
+
+			// Rename
+			await page
+				.locator(
+					`[data-testid="workspace-menu-toggle"][data-workspace-id="${workspaceId}"]`,
+				)
+				.click();
+			await page.getByTestId("rename-workspace-btn").click();
+			await page
+				.getByTestId("rename-workspace-name-input")
+				.fill("E2E Workspace (renamed)");
+			await page.getByTestId("save-rename-workspace-btn").click();
+
+			await expect(
+				page
+					.getByTestId("workspace-column-name")
+					.filter({ hasText: "E2E Workspace (renamed)" }),
+			).toBeVisible();
+
+			// Delete — the confirm dialog names the cascade target, which we don't assert the
+			// exact wording of here (covered by the unit-level intent in the component itself),
+			// just that accepting it actually deletes the workspace and moves its service.
+			page.once("dialog", (dialog) => dialog.accept());
+			await page
+				.locator(
+					`[data-testid="workspace-menu-toggle"][data-workspace-id="${workspaceId}"]`,
+				)
+				.click();
+			await page.getByTestId("delete-workspace-btn").click();
+
+			await expect(
+				page.locator(
+					`[data-testid="workspace-column"][data-workspace-id="${workspaceId}"]`,
+				),
+			).toHaveCount(0);
+
+			// The service wasn't deleted along with its workspace — it cascaded elsewhere.
+			await expect(async () => {
+				const res = await request.get(`${API_BASE}/services/${serviceBody.id}`);
+				expect(res.ok()).toBeTruthy();
+				const body = await res.json();
+				expect(body.ws).not.toBe(workspaceId);
+			}).toPass();
+		} finally {
+			await request.delete(`${API_BASE}/services/${serviceBody.id}`);
+			await request.delete(`${API_BASE}/workspaces/${workspaceId}`);
+		}
+	});
+});

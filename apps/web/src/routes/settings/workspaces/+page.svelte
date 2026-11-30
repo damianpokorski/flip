@@ -24,6 +24,10 @@ let dragStatus = $state<string | null>(null);
 let addingWorkspace = $state(false);
 let newWorkspaceName = $state("");
 let newWorkspaceLabel = $state("");
+let openMenuId = $state<string | null>(null);
+let renamingId = $state<string | null>(null);
+let renameName = $state("");
+let renameLabel = $state("");
 // Suppresses the rebuild effect below while a drag gesture is in progress — canonical data
 // (appState.services) can change underneath us mid-drag via SSE health ticks, and rebuilding
 // columnItems/columnCards from scratch at that moment would yank the arrays svelte-dnd-action
@@ -141,6 +145,60 @@ async function addWorkspace() {
 	addingWorkspace = false;
 	await appState.refresh();
 }
+
+// The same target WorkspacesService.delete's cascade reassigns to: the first remaining
+// workspace (by display order) that isn't the one being deleted — mirrored here client-side
+// purely to name it in the confirm dialog, not to make the actual deletion decision.
+function fallbackWorkspaceName(id: string): string | undefined {
+	return appState.workspaces.find((workspace) => workspace.id !== id)?.name;
+}
+
+function startRename(workspace: WorkspaceData) {
+	openMenuId = null;
+	renamingId = workspace.id;
+	renameName = workspace.name;
+	renameLabel = workspace.label;
+}
+
+function cancelRename() {
+	renamingId = null;
+}
+
+async function saveRename() {
+	if (!renamingId || !renameName || !renameLabel) return;
+	const { error } = await api.api
+		.workspaces({ id: renamingId })
+		.put({ name: renameName, label: renameLabel });
+	if (error) {
+		console.error("Failed to rename workspace", error);
+		return;
+	}
+	renamingId = null;
+	await appState.refresh();
+}
+
+async function removeWorkspace(workspace: WorkspaceData) {
+	openMenuId = null;
+	const fallbackName = fallbackWorkspaceName(workspace.id);
+	if (!fallbackName) return;
+	const count = columnCards[workspace.id]?.length ?? 0;
+	const message =
+		count > 0
+			? `Delete "${workspace.name}"? ${count} service${count === 1 ? "" : "s"} will move to "${fallbackName}".`
+			: `Delete "${workspace.name}"?`;
+	if (!confirm(message)) return;
+	const { error } = await api.api.workspaces({ id: workspace.id }).delete();
+	if (error) {
+		console.error("Failed to delete workspace", error);
+		return;
+	}
+	await appState.refresh();
+}
+
+function onRenameKeydown(e: KeyboardEvent) {
+	if (e.key === "Enter") saveRename();
+	if (e.key === "Escape") cancelRename();
+}
 </script>
 
 <div class="board-page">
@@ -154,10 +212,42 @@ async function addWorkspace() {
 	>
 		{#each columnItems as { id, workspace } (id)}
 			<div class="column" class:current={workspace.id === appState.activeWs}>
-				<div class="column-head" use:dragHandle>
-					<span class="column-name">{workspace.name}</span>
-					<span class="column-count">{columnCards[workspace.id]?.length ?? 0}</span>
-				</div>
+				{#if renamingId === workspace.id}
+					<div class="column-head renaming">
+						<Input size="sm" placeholder="Name" bind:value={renameName} onkeydown={onRenameKeydown} data-testid="rename-workspace-name-input" />
+						<Input size="sm" placeholder="Label" maxlength={2} bind:value={renameLabel} onkeydown={onRenameKeydown} data-testid="rename-workspace-label-input" />
+						<div class="rename-actions">
+							<button type="button" data-testid="save-rename-workspace-btn" onclick={saveRename}>Save</button>
+							<button type="button" data-testid="cancel-rename-workspace-btn" onclick={cancelRename}>Cancel</button>
+						</div>
+					</div>
+				{:else}
+					<div class="column-head">
+						<span class="drag-area" use:dragHandle>
+							<span class="column-name" data-testid="workspace-column-name">{workspace.name}</span>
+							<span class="column-count">{columnCards[workspace.id]?.length ?? 0}</span>
+						</span>
+						<span
+							class="menu-toggle"
+							data-testid="workspace-menu-toggle"
+							data-workspace-id={workspace.id}
+							onclick={() => (openMenuId = openMenuId === workspace.id ? null : workspace.id)}
+							role="button"
+							tabindex="0"
+							onkeydown={(e) => e.key === "Enter" && (openMenuId = workspace.id)}
+						>
+							⋮
+						</span>
+						{#if openMenuId === workspace.id}
+							<div class="menu" role="presentation">
+								<button type="button" data-testid="rename-workspace-btn" onclick={() => startRename(workspace)}>Rename</button>
+								{#if appState.workspaces.length > 1}
+									<button type="button" class="danger" data-testid="delete-workspace-btn" onclick={() => removeWorkspace(workspace)}>Delete</button>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				{/if}
 				<div
 					class="column-body"
 					data-testid="workspace-column"
@@ -178,15 +268,15 @@ async function addWorkspace() {
 
 		{#if addingWorkspace}
 			<div class="column new-column">
-				<Input size="sm" placeholder="Name" bind:value={newWorkspaceName} />
-				<Input size="sm" placeholder="Label (2 chars)" maxlength={2} bind:value={newWorkspaceLabel} />
+				<Input size="sm" placeholder="Name" bind:value={newWorkspaceName} data-testid="new-workspace-name-input" />
+				<Input size="sm" placeholder="Label (2 chars)" maxlength={2} bind:value={newWorkspaceLabel} data-testid="new-workspace-label-input" />
 				<div class="new-actions">
-					<button type="button" onclick={addWorkspace}>Add</button>
-					<button type="button" onclick={() => (addingWorkspace = false)}>Cancel</button>
+					<button type="button" data-testid="save-new-workspace-btn" onclick={addWorkspace}>Add</button>
+					<button type="button" data-testid="cancel-new-workspace-btn" onclick={() => (addingWorkspace = false)}>Cancel</button>
 				</div>
 			</div>
 		{:else}
-			<div class="add-column" onclick={() => (addingWorkspace = true)} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && (addingWorkspace = true)}>
+			<div class="add-column" data-testid="add-workspace-btn" onclick={() => (addingWorkspace = true)} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && (addingWorkspace = true)}>
 				+
 			</div>
 		{/if}
@@ -236,10 +326,22 @@ async function addWorkspace() {
 		border-color: var(--accent-line);
 	}
 	.column-head {
+		position: relative;
 		display: flex;
 		align-items: baseline;
 		gap: var(--sp-3);
 		padding: 0 2px var(--sp-2);
+	}
+	.column-head.renaming {
+		flex-wrap: wrap;
+		align-items: center;
+	}
+	.drag-area {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: baseline;
+		gap: var(--sp-3);
 		cursor: grab;
 	}
 	.column-name {
@@ -248,6 +350,9 @@ async function addWorkspace() {
 		font-weight: var(--w-semibold);
 		letter-spacing: var(--track-widest);
 		color: var(--text-1);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.column.current .column-name {
 		color: var(--accent);
@@ -256,6 +361,58 @@ async function addWorkspace() {
 		font-family: var(--font-mono);
 		font-size: 8px;
 		color: var(--text-5);
+	}
+	.menu-toggle {
+		flex: none;
+		font-family: var(--font-mono);
+		font-size: 11px;
+		color: var(--text-dim);
+		cursor: pointer;
+		padding: 0 4px;
+	}
+	.menu {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		z-index: 10;
+		background: var(--bg-panel);
+		border: var(--stroke-hair) solid var(--border-mid);
+		border-radius: var(--r-row);
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+		min-width: 90px;
+	}
+	.menu button {
+		background: none;
+		border: none;
+		padding: var(--sp-5) var(--sp-7);
+		text-align: left;
+		font-family: var(--font-display);
+		font-size: var(--t-label);
+		color: var(--text-2);
+		cursor: pointer;
+	}
+	.menu button:hover {
+		background: var(--accent-row-quiet);
+	}
+	.menu button.danger {
+		color: var(--health-down);
+	}
+	.rename-actions {
+		display: flex;
+		gap: var(--sp-4);
+		flex: none;
+	}
+	.rename-actions button {
+		background: var(--bg-tile);
+		border: var(--stroke-hair) solid var(--border-mid);
+		border-radius: var(--r-sm);
+		color: var(--text-2);
+		font-family: var(--font-display);
+		font-size: 10px;
+		padding: 3px var(--sp-4);
+		cursor: pointer;
 	}
 	.column-body {
 		flex: 1;
