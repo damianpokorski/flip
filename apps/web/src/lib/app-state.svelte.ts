@@ -292,6 +292,19 @@ class AppState {
 		}
 	}
 
+	// Backs the Shift+Left/Right shortcut — wraps around in `this.workspaces`' own order (the
+	// same order the Spine renders), rather than doing nothing at either end.
+	cycleWorkspace(delta: 1 | -1) {
+		if (this.workspaces.length === 0) return;
+		const currentIndex = this.workspaces.findIndex(
+			(workspace) => workspace.id === this.activeWs,
+		);
+		const nextIndex =
+			(currentIndex + delta + this.workspaces.length) % this.workspaces.length;
+		// biome-ignore lint/style/noNonNullAssertion: nextIndex is always a valid index into a non-empty array
+		this.setActiveWorkspace(this.workspaces[nextIndex]!.id);
+	}
+
 	moveCursor(delta: number) {
 		this.cursor = Math.min(
 			Math.max(this.cursor + delta, 0),

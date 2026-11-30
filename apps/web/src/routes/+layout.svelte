@@ -42,6 +42,14 @@ function onKeydown(e: KeyboardEvent) {
 		if (pinned) appState.openService(pinned.id);
 		return;
 	}
+	// Previous/next workspace — global, like the shortcuts above, not HUD-scoped like the plain
+	// arrow keys below (those move the HUD's cursor instead).
+	if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+		if (isTypingTarget(e.target)) return;
+		e.preventDefault();
+		appState.cycleWorkspace(e.key === "ArrowRight" ? 1 : -1);
+		return;
+	}
 	if (!appState.hudOpen) return;
 
 	if (e.key === "ArrowRight") {

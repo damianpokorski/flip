@@ -32,6 +32,13 @@ FROM caddy:2 AS caddy-bin
 FROM oven/bun:1.3.14 AS runtime
 WORKDIR /app
 
+# Deliberately no USER directive — this image runs as root throughout. Caddy (below) binds
+# port 80, which needs root or a capability grant on Linux, and the bind-mounted /data volume
+# is created a+rwx on first boot (see packages/store/src/fs-yaml.ts's CREATED_MODE) so a
+# container process can always read/write it regardless of which UID owns the mount on the
+# host. A reasonable tradeoff for a LAN-only homelab tool; revisit only if it actually bites
+# (e.g. a setcap'd non-root Caddy binary plus a matching non-root USER).
+
 # Powers CaddyProxyService, FLIP's sole network entrypoint (root UI/API traffic, plus
 # per-service header-stripping subdomains when PROXY_DOMAIN is set) — always spawned, not
 # opt-in, so unlike most of this image's contents it's never a no-op.

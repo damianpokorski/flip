@@ -118,6 +118,87 @@ test.describe("Service switcher — instant, no-reload toggling", () => {
 		}
 	});
 
+	test("Shift+ArrowRight/Left cycles to the next/previous workspace", async ({
+		page,
+		request,
+	}) => {
+		// Arrange: a second workspace, appended after "default" in display order, to cycle to.
+		const workspace = await request.post(`${API_BASE}/workspaces`, {
+			data: { name: "Cycle", label: "CY" },
+		});
+		expect(workspace.ok()).toBeTruthy();
+		const workspaceBody = await workspace.json();
+
+		try {
+			await page.goto("/");
+			await expect(
+				page.getByTestId("sidebar-service-row").first(),
+			).toBeVisible();
+
+			// Start from a known workspace rather than assuming which one loaded active.
+			await page
+				.locator(
+					'[data-testid="spine-workspace-pill"][data-workspace-id="default"] .pill',
+				)
+				.click();
+			const cyclePill = page.locator(
+				`[data-testid="spine-workspace-pill"][data-workspace-id="${workspaceBody.id}"] .pill`,
+			);
+			await expect(cyclePill).not.toHaveClass(/active/);
+
+			// Act: Shift+ArrowRight cycles forward to the next workspace.
+			await page.keyboard.press("Shift+ArrowRight");
+
+			// Assert
+			await expect(cyclePill).toHaveClass(/active/);
+
+			// Act: Shift+ArrowLeft cycles back to the previous one.
+			await page.keyboard.press("Shift+ArrowLeft");
+
+			// Assert — back on "default".
+			await expect(
+				page.locator(
+					'[data-testid="spine-workspace-pill"][data-workspace-id="default"] .pill',
+				),
+			).toHaveClass(/active/);
+		} finally {
+			await request.delete(`${API_BASE}/workspaces/${workspaceBody.id}`);
+		}
+	});
+
+	test("Shift+ArrowRight is ignored while typing in a form field", async ({
+		page,
+		request,
+	}) => {
+		// Arrange: a second workspace, so a failed guard would be observable as an actual cycle.
+		const workspace = await request.post(`${API_BASE}/workspaces`, {
+			data: { name: "Typing Guard", label: "TG" },
+		});
+		expect(workspace.ok()).toBeTruthy();
+		const workspaceBody = await workspace.json();
+
+		try {
+			await page.goto("/settings/services/add");
+			// Spine's visual "active" pill class is gated on the shell route (`onShellRoute`),
+			// so it's never set on a settings page regardless of appState.activeWs — use the
+			// wrapper's own data-active attribute instead, which reflects activeWs directly.
+			const defaultWrapper = page.locator(
+				'[data-testid="spine-workspace-pill"][data-workspace-id="default"]',
+			);
+			await expect(defaultWrapper).toHaveAttribute("data-active", "true");
+
+			// Act
+			await page.getByTestId("service-url-input").click();
+			await page.keyboard.press("Shift+ArrowRight");
+
+			// Assert — still on "default"; the shortcut was suppressed while a form field was
+			// focused, same as the backtick shortcut already is.
+			await expect(defaultWrapper).toHaveAttribute("data-active", "true");
+		} finally {
+			await request.delete(`${API_BASE}/workspaces/${workspaceBody.id}`);
+		}
+	});
+
 	test("opening a service updates the URL, and reloading with that URL reopens it", async ({
 		page,
 		request,

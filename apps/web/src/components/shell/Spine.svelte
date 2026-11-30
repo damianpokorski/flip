@@ -18,7 +18,11 @@ function selectWorkspace(id: string) {
 	<IconButton glyph="⌕" label="Search services" onclick={() => appState.openHud()} />
 	<div class="divider"></div>
 	{#each appState.workspaces as workspace (workspace.id)}
-		<div data-testid="spine-workspace-pill" data-workspace-id={workspace.id}>
+		<div
+			data-testid="spine-workspace-pill"
+			data-workspace-id={workspace.id}
+			data-active={workspace.id === appState.activeWs}
+		>
 			<WorkspacePill
 				label={workspace.label}
 				active={workspace.id === appState.activeWs && onShellRoute}
