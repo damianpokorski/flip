@@ -2,6 +2,7 @@
 import type { Injection } from "@flip/store";
 import type { InjectionKind } from "@flip/store/injection";
 import { INJECT_PRESETS } from "@flip/store/injection";
+import { isActivationKey } from "$lib/keyboard";
 import Badge from "../core/Badge.svelte";
 import Input from "../core/Input.svelte";
 import FieldLabel from "./FieldLabel.svelte";
@@ -65,7 +66,7 @@ function applyPreset(presetRows: readonly Injection[]) {
 				onclick={() => applyPreset(preset.rows)}
 				role="button"
 				tabindex="0"
-				onkeydown={(e) => e.key === "Enter" && applyPreset(preset.rows)}
+				onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); applyPreset(preset.rows); } }}
 			>
 				<Badge tone="neutral">{preset.label}</Badge>
 			</span>

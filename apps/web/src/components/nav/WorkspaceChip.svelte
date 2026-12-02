@@ -1,4 +1,6 @@
 <script lang="ts">
+import { isActivationKey } from "$lib/keyboard";
+
 let {
 	label,
 	active = false,
@@ -16,7 +18,7 @@ let {
 	{onclick}
 	role="button"
 	tabindex="0"
-	onkeydown={(e) => e.key === "Enter" && onclick?.()}
+	onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onclick?.(); } }}
 >
 	{label}
 </span>

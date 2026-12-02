@@ -1,6 +1,7 @@
 <script lang="ts">
 import { appState } from "$lib/app-state.svelte";
 import { hueVar } from "$lib/hue";
+import { isActivationKey } from "$lib/keyboard";
 import IconButton from "../core/IconButton.svelte";
 import StatusDot from "../status/StatusDot.svelte";
 
@@ -15,7 +16,7 @@ let { onOpenSwitcher }: { onOpenSwitcher: () => void } = $props();
 			onclick={() => appState.openService(service.id)}
 			role="button"
 			tabindex="0"
-			onkeydown={(e) => e.key === "Enter" && appState.openService(service.id)}
+			onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); appState.openService(service.id); } }}
 			data-testid="recents-tile"
 			data-service-id={service.id}
 		>

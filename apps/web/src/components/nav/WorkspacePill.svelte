@@ -1,4 +1,6 @@
 <script lang="ts">
+import { isActivationKey } from "$lib/keyboard";
+
 let {
 	label,
 	active = false,
@@ -10,7 +12,7 @@ let {
 } = $props();
 </script>
 
-<div class="pill" class:active {onclick} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && onclick?.()}>
+<div class="pill" class:active {onclick} role="button" tabindex="0" onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onclick?.(); } }}>
 	<span class="marker"></span>
 	<span class="label">{label}</span>
 </div>

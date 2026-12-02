@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { TileHue } from "@flip/store";
 import { hueVar } from "$lib/hue";
+import { isActivationKey } from "$lib/keyboard";
 import Latency from "../status/Latency.svelte";
 
 let {
@@ -28,7 +29,7 @@ let {
 	{onclick}
 	role="button"
 	tabindex="0"
-	onkeydown={(e) => e.key === "Enter" && onclick?.()}
+	onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onclick?.(); } }}
 >
 	<span class="mark" style:color={hueVar(hue)}>{mark}</span>
 	<span class="name">{name}</span>

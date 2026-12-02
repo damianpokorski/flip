@@ -1,4 +1,6 @@
 <script lang="ts">
+import { isActivationKey } from "$lib/keyboard";
+
 type Tab = string | { name: string; disabled?: boolean };
 
 let {
@@ -26,7 +28,7 @@ const isDisabled = (tab: Tab) => typeof tab === "object" && !!tab.disabled;
 			role="button"
 			tabindex={disabled ? -1 : 0}
 			onclick={disabled ? undefined : () => onselect?.(name)}
-			onkeydown={(e) => !disabled && e.key === "Enter" && onselect?.(name)}
+			onkeydown={(e) => { if (!disabled && isActivationKey(e)) { e.preventDefault(); onselect?.(name); } }}
 		>
 			<span>{name}</span>
 		</div>

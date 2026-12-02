@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { TileHue } from "@flip/store";
+import { isActivationKey } from "$lib/keyboard";
 import Latency from "../status/Latency.svelte";
 import ServiceMark from "./ServiceMark.svelte";
 
@@ -22,7 +23,7 @@ let {
 } = $props();
 </script>
 
-<div class="row" class:active {onclick} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && onclick?.()}>
+<div class="row" class:active {onclick} role="button" tabindex="0" onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onclick?.(); } }}>
 	<ServiceMark text={mark} {hue} />
 	<span class="info">
 		<span class="name">{name}</span>

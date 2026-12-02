@@ -1,4 +1,6 @@
 <script lang="ts">
+import { isActivationKey } from "$lib/keyboard";
+
 // Not consumed anywhere this pass — mobile settings (the only place this appears in the
 // source design) is deferred to a future pass. Built now for completeness of the ported
 // component library.
@@ -21,7 +23,7 @@ let {
 } = $props();
 </script>
 
-<div class="row" class:touch {onclick} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && onclick?.()}>
+<div class="row" class:touch {onclick} role="button" tabindex="0" onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onclick?.(); } }}>
 	<span class="glyph" style:color={glyphHue}>{glyph}</span>
 	<div class="info">
 		<span class="name">{name}</span>

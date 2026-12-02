@@ -2,6 +2,7 @@
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
 import { appState } from "$lib/app-state.svelte";
+import { isActivationKey } from "$lib/keyboard";
 import IconButton from "../core/IconButton.svelte";
 import WorkspacePill from "../nav/WorkspacePill.svelte";
 
@@ -31,7 +32,7 @@ function selectWorkspace(id: string) {
 		</div>
 	{/each}
 	<span class="spacer"></span>
-	<div class="add-workspace" onclick={() => goto("/settings/workspaces")} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && goto("/settings/workspaces")}>
+	<div class="add-workspace" onclick={() => goto("/settings/workspaces")} role="button" tabindex="0" onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); goto("/settings/workspaces"); } }}>
 		+
 	</div>
 	<IconButton glyph="⚙" label="Settings" tone={onSettingsRoute ? "accent" : "quiet"} onclick={() => goto("/settings/services")} />

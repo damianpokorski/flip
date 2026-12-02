@@ -2,6 +2,7 @@
 import type { Injection, TileHue } from "@flip/store";
 import type { ProbeResult } from "$lib/api";
 import { createApi } from "$lib/api";
+import { isActivationKey } from "$lib/keyboard";
 import Badge from "../core/Badge.svelte";
 import Button from "../core/Button.svelte";
 import Input from "../core/Input.svelte";
@@ -140,6 +141,112 @@ function selectWorkspace(id: string) {
 	ws = id;
 }
 
+// Roving tabindex for the three radiogroups below: only the checked option (or the first
+// option, when nothing is checked yet) is tabbable — Tab lands directly on it instead of
+// walking through every option — and arrow keys move both focus and selection together,
+// matching the standard ARIA radiogroup keyboard pattern.
+//
+// Actions rather than `bind:this={refs[id]}` — binding into a dynamic object property isn't
+// a reactive target Svelte can verify, which triggers a binding_property_non_reactive warning
+// even though the assignment itself works fine (same reasoning as Frame.svelte's registerFrame).
+const siteRefs: Record<string, HTMLElement> = {};
+function registerSiteRef(node: HTMLElement, slug: string) {
+	siteRefs[slug] = node;
+	return { destroy: () => delete siteRefs[slug] };
+}
+const workspaceRefs: Record<string, HTMLElement> = {};
+function registerWorkspaceRef(node: HTMLElement, id: string) {
+	workspaceRefs[id] = node;
+	return { destroy: () => delete workspaceRefs[id] };
+}
+const hueRefs: Partial<Record<TileHue, HTMLElement>> = {};
+function registerHueRef(node: HTMLElement, h: TileHue) {
+	hueRefs[h] = node;
+	return { destroy: () => delete hueRefs[h] };
+}
+
+const siteRovingSlug = $derived(
+	sites.some((site) => site.slug === localSlug) ? localSlug : sites[0]?.slug,
+);
+const workspaceRovingId = $derived(
+	workspaces.some((workspace) => workspace.id === ws) ? ws : workspaces[0]?.id,
+);
+const hueRovingHue = $derived(hue ?? TILE_HUES[0]);
+
+function moveRadioFocus<T>(
+	e: KeyboardEvent,
+	items: T[],
+	current: T,
+	getId: (item: T) => string,
+	refs: Record<string, HTMLElement | undefined>,
+	select: (id: string) => void,
+): boolean {
+	let delta = 0;
+	if (e.key === "ArrowRight" || e.key === "ArrowDown") delta = 1;
+	else if (e.key === "ArrowLeft" || e.key === "ArrowUp") delta = -1;
+	if (delta === 0 || items.length === 0) return false;
+	e.preventDefault();
+	const currentIndex = items.indexOf(current);
+	const next = items[(currentIndex + delta + items.length) % items.length];
+	// biome-ignore lint/style/noNonNullAssertion: modulo over a non-empty array is always in range
+	const nextId = getId(next!);
+	select(nextId);
+	refs[nextId]?.focus();
+	return true;
+}
+
+function onSiteKeydown(e: KeyboardEvent, site: { slug: string }) {
+	if (moveRadioFocus(e, sites, site, (s) => s.slug, siteRefs, selectSite))
+		return;
+	if (isActivationKey(e)) {
+		e.preventDefault();
+		selectSite(site.slug);
+	}
+}
+
+function onWorkspaceKeydown(e: KeyboardEvent, workspace: { id: string }) {
+	if (
+		moveRadioFocus(
+			e,
+			workspaces,
+			workspace,
+			(w) => w.id,
+			workspaceRefs,
+			selectWorkspace,
+		)
+	) {
+		return;
+	}
+	if (isActivationKey(e)) {
+		e.preventDefault();
+		selectWorkspace(workspace.id);
+	}
+}
+
+function onHueKeydown(e: KeyboardEvent, h: TileHue) {
+	if (hue === null) return;
+	if (
+		moveRadioFocus(
+			e,
+			TILE_HUES,
+			h,
+			(x) => x,
+			hueRefs,
+			(nextHue) => {
+				hue = nextHue as TileHue;
+				lastPickedHue = nextHue as TileHue;
+			},
+		)
+	) {
+		return;
+	}
+	if (isActivationKey(e)) {
+		e.preventDefault();
+		hue = h;
+		lastPickedHue = h;
+	}
+}
+
 const probeHint = $derived.by(() => {
 	if (probing) return "probing…";
 	if (probeError) return "couldn't reach that URL";
@@ -186,11 +293,12 @@ const probeHint = $derived.by(() => {
 						<span
 							data-testid="service-site-toggle"
 							data-slug={site.slug}
+							use:registerSiteRef={site.slug}
 							onclick={() => selectSite(site.slug)}
 							role="radio"
 							aria-checked={localSlug === site.slug}
-							tabindex="0"
-							onkeydown={(e) => e.key === "Enter" && selectSite(site.slug)}
+							tabindex={site.slug === siteRovingSlug ? 0 : -1}
+							onkeydown={(e) => onSiteKeydown(e, site)}
 						>
 							<Badge tone={localSlug === site.slug ? "accent" : "neutral"}>
 								{site.slug}{site.inUse && site.slug !== localSlug ? " · in use" : ""}
@@ -220,16 +328,18 @@ const probeHint = $derived.by(() => {
 		</div>
 		<div>
 			<FieldLabel>Colour</FieldLabel>
-			<div class="swatches" class:disabled={hue === null} aria-disabled={hue === null}>
+			<div class="swatches" class:disabled={hue === null} aria-disabled={hue === null} role="radiogroup" data-testid="service-hue-picker">
 				{#each TILE_HUES as h (h)}
 					<span
 						class="swatch"
 						style:background="var(--tile-{h})"
 						style:box-shadow={h === hue ? "var(--ring-swatch)" : "none"}
+						use:registerHueRef={h}
 						onclick={() => hue === null || ((hue = h), (lastPickedHue = h))}
-						role="button"
-						tabindex="0"
-						onkeydown={(e) => e.key === "Enter" && hue !== null && ((hue = h), (lastPickedHue = h))}
+						role="radio"
+						aria-checked={h === hue}
+						tabindex={h === hueRovingHue ? 0 : -1}
+						onkeydown={(e) => onHueKeydown(e, h)}
 					></span>
 				{/each}
 			</div>
@@ -252,11 +362,12 @@ const probeHint = $derived.by(() => {
 					<span
 						data-testid="service-workspace-toggle"
 						data-workspace-id={workspace.id}
+						use:registerWorkspaceRef={workspace.id}
 						onclick={() => selectWorkspace(workspace.id)}
 						role="radio"
 						aria-checked={ws === workspace.id}
-						tabindex="0"
-						onkeydown={(e) => e.key === "Enter" && selectWorkspace(workspace.id)}
+						tabindex={workspace.id === workspaceRovingId ? 0 : -1}
+						onkeydown={(e) => onWorkspaceKeydown(e, workspace)}
 					>
 						<Badge tone={ws === workspace.id ? "accent" : "neutral"}>{workspace.id}</Badge>
 					</span>

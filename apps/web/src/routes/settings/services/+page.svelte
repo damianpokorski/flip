@@ -3,6 +3,7 @@ import { onMount } from "svelte";
 import { goto } from "$app/navigation";
 import { createApi } from "$lib/api";
 import { appState } from "$lib/app-state.svelte";
+import { isActivationKey } from "$lib/keyboard";
 import Button from "../../../components/core/Button.svelte";
 import Input from "../../../components/core/Input.svelte";
 import ServiceMark from "../../../components/service/ServiceMark.svelte";
@@ -75,7 +76,7 @@ async function remove(id: string) {
 				onclick={() => goto(`/settings/services/${service.id}`)}
 				role="button"
 				tabindex="0"
-				onkeydown={(e) => e.key === "Enter" && goto(`/settings/services/${service.id}`)}
+				onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); goto(`/settings/services/${service.id}`); } }}
 			>
 				<div class="col service">
 					<ServiceMark text={service.mark} hue={service.hue} size="md" inset />
@@ -96,7 +97,7 @@ async function remove(id: string) {
 						onclick={(e) => { e.stopPropagation(); openMenuId = openMenuId === service.id ? null : service.id; }}
 						role="button"
 						tabindex="0"
-						onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") openMenuId = service.id; }}
+						onkeydown={(e) => { e.stopPropagation(); if (isActivationKey(e)) { e.preventDefault(); openMenuId = service.id; } }}
 					>
 						⋮
 					</span>

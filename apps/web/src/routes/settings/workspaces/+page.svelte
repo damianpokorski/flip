@@ -9,6 +9,7 @@ import {
 import type { ServiceData, WorkspaceData } from "$lib/api";
 import { createApi } from "$lib/api";
 import { appState } from "$lib/app-state.svelte";
+import { isActivationKey } from "$lib/keyboard";
 import Badge from "../../../components/core/Badge.svelte";
 import Input from "../../../components/core/Input.svelte";
 import ServiceMark from "../../../components/service/ServiceMark.svelte";
@@ -234,7 +235,7 @@ function onRenameKeydown(e: KeyboardEvent) {
 							onclick={() => (openMenuId = openMenuId === workspace.id ? null : workspace.id)}
 							role="button"
 							tabindex="0"
-							onkeydown={(e) => e.key === "Enter" && (openMenuId = workspace.id)}
+							onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); openMenuId = workspace.id; } }}
 						>
 							⋮
 						</span>
@@ -276,7 +277,7 @@ function onRenameKeydown(e: KeyboardEvent) {
 				</div>
 			</div>
 		{:else}
-			<div class="add-column" data-testid="add-workspace-btn" onclick={() => (addingWorkspace = true)} role="button" tabindex="0" onkeydown={(e) => e.key === "Enter" && (addingWorkspace = true)}>
+			<div class="add-column" data-testid="add-workspace-btn" onclick={() => (addingWorkspace = true)} role="button" tabindex="0" onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); addingWorkspace = true; } }}>
 				+
 			</div>
 		{/if}

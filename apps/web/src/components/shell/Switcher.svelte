@@ -1,5 +1,6 @@
 <script lang="ts">
 import { appState } from "$lib/app-state.svelte";
+import { isActivationKey } from "$lib/keyboard";
 import Input from "../core/Input.svelte";
 import WorkspaceChip from "../nav/WorkspaceChip.svelte";
 import ServiceCard from "../service/ServiceCard.svelte";
@@ -25,7 +26,7 @@ let {
 		role="button"
 		tabindex="0"
 		aria-label="Dismiss switcher"
-		onkeydown={(e) => e.key === "Enter" && onClose()}
+		onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onClose(); } }}
 	></div>
 
 	<div class="sheet">
