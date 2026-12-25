@@ -21,12 +21,18 @@ import ServiceTile from "../service/ServiceTile.svelte";
 			tabindex="-1"
 			placeholder="filter {appState.visibleServices.length} services"
 			value={appState.query}
-			suffix={appState.hudTyping ? countSuffix : undefined}
+			{suffix}
 		/>
 	</div>
 
-	{#snippet countSuffix()}
-		<span class="count">{appState.hudTiles.length} of {appState.visibleServices.length}</span>
+	{#snippet suffix()}
+		<!-- Always rendered (not conditionally mounted) so this stays the same live-region node
+		     across typing starting/stopping — a screen reader only reliably announces a content
+		     *change* inside an already-present aria-live region, not one that appears already
+		     populated. -->
+		<span class="count" aria-live="polite" aria-atomic="true">
+			{#if appState.hudTyping}{appState.hudTiles.length} of {appState.visibleServices.length}{/if}
+		</span>
 	{/snippet}
 
 	<div class="grid" style:grid-template-columns="repeat({HUD_GRID_COLUMNS}, minmax(0, 1fr))">
