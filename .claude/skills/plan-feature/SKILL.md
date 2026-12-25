@@ -5,13 +5,15 @@ description: Turns a new feature idea or direction into an agreed, concrete plan
 
 # Plan feature
 
-FLIP has no ticket backlog, decision record, or data-model doc — it's a
-solo/personal-scale project (CLAUDE.md's own framing) where the real
-planning artifacts are CLAUDE.md itself (conventions + the deliberately
-accepted gaps list) and the code as it stands today. This skill is the
-process for turning "we should build X" into a plan worth building,
-*before* touching files — using those real artifacts instead of inventing
-ticket infrastructure this repo doesn't have.
+FLIP has no decision record or data-model doc, and no ticket files
+anywhere in the repo — it's a solo/personal-scale project (CLAUDE.md's
+own framing) where the real planning artifacts are CLAUDE.md itself
+(conventions + the deliberately accepted gaps list), the code as it
+stands today, and the GitHub Projects board that holds the backlog (see
+CLAUDE.md's "Issue tracking" section). This skill is the process for
+turning "we should build X" into a plan worth building, *before*
+touching files — using those real artifacts instead of inventing ticket
+infrastructure this repo doesn't have.
 
 It's upstream of `build-feature` (which governs *executing* an agreed plan
 step by step) — this skill is about getting from a loose idea to a plan
@@ -30,6 +32,11 @@ Before asking the user anything:
   controller/service/repository trio or `apps/web` route/component for
   the nearest existing feature *is* the ground truth. Use `Explore` or
   grep rather than assuming.
+- Check the GitHub Projects board for a card that already covers the
+  idea (`list_project_items`, with `field_names: ["Status"]` so you can
+  see which column it's in) — an existing card usually carries the
+  original framing, suggested approach, and whether it was already
+  deferred on purpose.
 - If the idea sounds like it overlaps a listed "known, deliberate gap"
   (e.g. concurrent-edit handling, TLS termination for proxied
   subdomains, mobile parity for a settings form), treat that gap's own
@@ -104,7 +111,8 @@ anything — cheap to adjust as a list, expensive to adjust mid-diff.
 
 ## Step 5 — Record the plan
 
-This repo has no ticket files to write to. Once the breakdown is agreed:
+This repo has no ticket files to write to — the backlog lives on the
+GitHub Projects board instead. Once the breakdown is agreed:
 
 - If you're already in plan mode, the agreed breakdown *is* the plan —
   proceed via `ExitPlanMode` as normal.
@@ -113,10 +121,12 @@ This repo has no ticket files to write to. Once the breakdown is agreed:
   step list as your working checklist (e.g. via `TodoWrite`) — don't
   create a planning document for something that's about to be built
   immediately.
-- Only write anything to disk if the user explicitly wants the plan to
-  outlive this session (e.g. a feature they'll pick up days later) — in
-  that case ask where they'd like it kept rather than inventing a new
-  repo convention (a `.tickets/`-style directory) unilaterally.
+- If the user wants the plan to outlive this session (e.g. a feature
+  they'll pick up days later), that's what the board is for: offer to
+  write it up as a card in the matching `Backlog - *` column, with the
+  agreed step breakdown in the card body. Don't write a planning file
+  into the repo, and never invent a new repo convention (a
+  `.tickets/`-style directory) unilaterally.
 
 Tell the user the plan is agreed and ready — don't start building without
 saying so. That's what `build-feature` is for.
@@ -128,4 +138,5 @@ CLAUDE.md's conventions or the "Known, deliberate gaps" list; it's
 specifically the process for noticing when one of those gaps is worth
 revisiting, not a way around them. It never invents ticket/phase
 infrastructure (`.tickets/`, a decision-record file, a data-model file)
-that this repo has deliberately never had.
+that this repo has deliberately never had — the GitHub Projects board is
+the one and only backlog.

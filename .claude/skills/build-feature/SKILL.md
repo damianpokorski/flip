@@ -10,8 +10,11 @@ file — this is a solo/personal-scale project where the real tracking for
 a multi-step feature is the agreed plan (from `plan-feature` or Claude
 Code's own plan mode) plus a session todo list, and the real record of
 what got built is the git history itself (via Conventional Commits, see
-`prep-commit`). This skill is the process wrapped around *that* reality,
-not a port of a ticket system this repo doesn't have.
+`prep-commit`). The GitHub Projects board (CLAUDE.md's "Issue tracking"
+section) holds the *backlog*, not in-flight steps: a card moves to `Done`
+once the work lands, but the steps along the way live in the todo list,
+not on the board. This skill is the process wrapped around *that*
+reality, not a port of a ticket system this repo doesn't have.
 
 ## Starting the work
 
@@ -54,10 +57,11 @@ not a port of a ticket system this repo doesn't have.
      hook would otherwise catch — useful to run proactively on a large
      change, not required per-step since the hook catches it anyway.
 3. Update the `TodoWrite` list's status for the step. There's no ticket
-   file `Status:` field to hand-edit and no `PROGRESS.md` to append to —
-   the todo list is the only "in progress" tracking this repo needs at
-   solo scale, and the eventual commit message (see `prep-commit`) is
-   the permanent record, not a running log file.
+   file `Status:` field to hand-edit, no `PROGRESS.md` to append to, and
+   no per-step board state to move — the todo list is the only "in
+   progress" tracking this repo needs at solo scale, and the eventual
+   commit message (see `prep-commit`) is the permanent record, not a
+   running log file.
 4. **Never stage, commit, push, or open a PR.** CLAUDE.md's git-write ban
    is absolute and has no exception for "but this step is clearly done."
    Leave the working tree as-is; describe what changed and point at
@@ -83,8 +87,8 @@ did, just without a phase to close:
    build steps is the easiest thing to miss when checking step-by-step.
 4. If you find a real gap: fix it now if it's small and within what was
    agreed; if it's genuinely new scope, say so to the user explicitly
-   rather than silently expanding the diff — there's no backlog file to
-   park it in, so an explicit conversation is the mechanism.
+   rather than silently expanding the diff, and offer to park it as a
+   card on the board instead of growing the current change.
 5. Report what shipped and what's left (if anything) in plain text to
    the user — not a written closing entry. There's no file this needs to
    land in; the commit message is where this summary ultimately belongs,
@@ -97,5 +101,6 @@ CLAUDE.md's layering/styling/testing conventions plus the agreed plan's
 intent. It doesn't override CLAUDE.md — if anything here ever conflicts
 with it, CLAUDE.md wins; flag the conflict instead of resolving it
 silently. It never writes ticket files, phase folders, or a progress log
-this repo has no precedent for, and it never touches git state beyond
+this repo has no precedent for — deferred work goes on the GitHub
+Projects board, not into a file — and it never touches git state beyond
 read-only inspection, full stop.
