@@ -1,6 +1,6 @@
 <script lang="ts">
+import { onMount } from "svelte";
 import { appState } from "$lib/app-state.svelte";
-import { isActivationKey } from "$lib/keyboard";
 import Input from "../core/Input.svelte";
 import WorkspaceChip from "../nav/WorkspaceChip.svelte";
 import ServiceCard from "../service/ServiceCard.svelte";
@@ -16,20 +16,68 @@ let {
 	onClose: () => void;
 	onPick: (id: string) => void;
 } = $props();
+
+let sheetEl: HTMLElement | undefined = $state();
+let searchInputEl: HTMLInputElement | undefined = $state();
+
+// The native `autofocus` attribute doesn't reliably refocus a dynamically-inserted element
+// once the user has already focused something else earlier in the page's lifetime (opening
+// the switcher is itself triggered by a button click) — an explicit focus() on mount is.
+onMount(() => {
+	searchInputEl?.focus();
+});
+
+function focusableElements(): HTMLElement[] {
+	if (!sheetEl) return [];
+	return Array.from(
+		sheetEl.querySelectorAll<HTMLElement>(
+			'a[href], button, input, [tabindex]:not([tabindex="-1"])',
+		),
+	);
+}
+
+// Escape dismisses, matching the standard modal convention — this component only exists in
+// the DOM while the sheet is open, so this listener naturally attaches/detaches with it
+// rather than needing to touch +layout.svelte's unrelated (desktop-only) Hud keydown handler.
+// Tab/Shift+Tab are trapped within the sheet's own focusable elements rather than escaping
+// to the dimmed Rest screen behind it.
+function onKeydown(e: KeyboardEvent) {
+	if (e.key === "Escape") {
+		onClose();
+		return;
+	}
+	if (e.key !== "Tab") return;
+	const items = focusableElements();
+	const first = items[0];
+	const last = items.at(-1);
+	if (!first || !last) return;
+	if (e.shiftKey && document.activeElement === first) {
+		e.preventDefault();
+		last.focus();
+	} else if (!e.shiftKey && document.activeElement === last) {
+		e.preventDefault();
+		first.focus();
+	}
+}
 </script>
 
+<svelte:window onkeydown={onKeydown} />
+
 <div class="switcher" data-testid="mobile-switcher">
+	<!-- Deliberately excluded from the tab order (tabindex="-1") like a native dialog's
+	     backdrop: Escape (handled above) is the keyboard dismissal path, not a keyboard event
+	     on this element itself. -->
+	<!-- svelte-ignore a11y_click_events_have_key_events -->
 	<div
 		class="scrim"
 		data-testid="switcher-scrim"
 		onclick={onClose}
 		role="button"
-		tabindex="0"
+		tabindex="-1"
 		aria-label="Dismiss switcher"
-		onkeydown={(e) => { if (isActivationKey(e)) { e.preventDefault(); onClose(); } }}
 	></div>
 
-	<div class="sheet">
+	<div class="sheet" bind:this={sheetEl} role="dialog" aria-modal="true" aria-label="Service switcher">
 		<div class="handle-row">
 			<div class="handle"></div>
 		</div>
@@ -38,6 +86,7 @@ let {
 			<Input
 				glyph="⌕"
 				size="lg"
+				bind:ref={searchInputEl}
 				placeholder="Search {appState.visibleServices.length} services"
 				bind:value={() => appState.query, (v) => appState.setQuery(v)}
 			/>

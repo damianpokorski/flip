@@ -78,6 +78,50 @@ test.describe("Mobile shell — Rest / Switcher / Settings", () => {
 		).toHaveClass(/active/);
 	});
 
+	test("pressing Escape dismisses the switcher without picking a service", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		const activeFrame = page.locator('[data-testid="service-iframe"].active');
+		await expect(activeFrame).toBeVisible();
+		const activeId = await activeFrame.getAttribute("data-service-id");
+
+		await page.getByLabel("Open switcher").click();
+		await expect(page.getByTestId("mobile-switcher")).toBeVisible();
+
+		await page.keyboard.press("Escape");
+
+		await expect(page.getByTestId("mobile-switcher")).toHaveCount(0);
+		await expect(
+			page.locator(
+				`[data-testid="service-iframe"][data-service-id="${activeId}"]`,
+			),
+		).toHaveClass(/active/);
+	});
+
+	test("the switcher sheet has dialog semantics, autofocuses its search input, and traps Tab within it", async ({
+		page,
+	}) => {
+		await page.goto("/");
+		await page.getByLabel("Open switcher").click();
+
+		const sheet = page.getByRole("dialog", { name: "Service switcher" });
+		await expect(sheet).toBeVisible();
+		await expect(sheet).toHaveAttribute("aria-modal", "true");
+
+		// Autofocus lands on the search input.
+		const searchInput = page.getByPlaceholder(/Search \d+ services/);
+		await expect(searchInput).toBeFocused();
+
+		// Shift+Tab from the first focusable element wraps to the last (the Settings link).
+		await page.keyboard.press("Shift+Tab");
+		await expect(page.getByRole("link", { name: "Settings" })).toBeFocused();
+
+		// Tab from the last wraps back to the first.
+		await page.keyboard.press("Tab");
+		await expect(searchInput).toBeFocused();
+	});
+
 	test("mobile settings: the entry list routes into the real settings pages, and back returns to the shell", async ({
 		page,
 	}) => {
