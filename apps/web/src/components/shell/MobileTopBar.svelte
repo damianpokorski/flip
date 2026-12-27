@@ -8,11 +8,11 @@ import Latency from "../status/Latency.svelte";
 // Rest screen's top bar — Frame's own desktop topbar is suppressed (`topbar={false}`) when
 // this renders instead, so there's exactly one topbar on screen at a time either way.
 let {
-	onReload,
-	onOpenExternally,
+  onReload,
+  onOpenExternally,
 }: {
-	onReload: () => void;
-	onOpenExternally: () => void;
+  onReload: () => void;
+  onOpenExternally: () => void;
 } = $props();
 
 const active = $derived(appState.activeService);

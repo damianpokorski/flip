@@ -63,87 +63,87 @@ const LEGACY_SERVICES_YAML = `- id: svc-b
 `;
 
 afterEach(() => {
-	for (const p of [servicesPath, workspacesPath, configPath]) {
-		rmSync(p, { force: true });
-	}
+  for (const p of [servicesPath, workspacesPath, configPath]) {
+    rmSync(p, { force: true });
+  }
 });
 
 describe("migrateLegacyConfigIfNeeded", () => {
-	test("does nothing when neither legacy file exists", async () => {
-		// Act
-		await migrateLegacyConfigIfNeeded();
+  test("does nothing when neither legacy file exists", async () => {
+    // Act
+    await migrateLegacyConfigIfNeeded();
 
-		// Assert
-		expect(existsSync(configPath)).toBe(false);
-	});
+    // Assert
+    expect(existsSync(configPath)).toBe(false);
+  });
 
-	test("merges both legacy files into config.yaml, sorted by position, and deletes them", async () => {
-		// Arrange
-		await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
-		await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
+  test("merges both legacy files into config.yaml, sorted by position, and deletes them", async () => {
+    // Arrange
+    await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
+    await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
 
-		// Act
-		await migrateLegacyConfigIfNeeded();
-		const combined = parseDocument(await Bun.file(configPath).text()).toJS();
+    // Act
+    await migrateLegacyConfigIfNeeded();
+    const combined = parseDocument(await Bun.file(configPath).text()).toJS();
 
-		// Assert — workspace order follows the legacy `position` (default, then media)
-		expect(combined.workspaces.map((w: { id: string }) => w.id)).toEqual([
-			"default",
-			"media",
-		]);
-		// Assert — services nested under "default", ordered by their own legacy `position`
-		expect(
-			combined.workspaces[0].services.map((s: { id: string }) => s.id),
-		).toEqual(["svc-a", "svc-b"]);
-		// Assert — neither `ws` nor `position` survive onto the nested service
-		expect(combined.workspaces[0].services[0]).not.toHaveProperty("ws");
-		expect(combined.workspaces[0].services[0]).not.toHaveProperty("position");
-		expect(existsSync(servicesPath)).toBe(false);
-		expect(existsSync(workspacesPath)).toBe(false);
-	});
+    // Assert — workspace order follows the legacy `position` (default, then media)
+    expect(combined.workspaces.map((w: { id: string }) => w.id)).toEqual([
+      "default",
+      "media",
+    ]);
+    // Assert — services nested under "default", ordered by their own legacy `position`
+    expect(
+      combined.workspaces[0].services.map((s: { id: string }) => s.id),
+    ).toEqual(["svc-a", "svc-b"]);
+    // Assert — neither `ws` nor `position` survive onto the nested service
+    expect(combined.workspaces[0].services[0]).not.toHaveProperty("ws");
+    expect(combined.workspaces[0].services[0]).not.toHaveProperty("position");
+    expect(existsSync(servicesPath)).toBe(false);
+    expect(existsSync(workspacesPath)).toBe(false);
+  });
 
-	test("carries forward an existing flat config.yaml's scalar values", async () => {
-		// Arrange
-		await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
-		await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
-		await writeFile(configPath, "uiScale: 1.5\n", "utf8");
+  test("carries forward an existing flat config.yaml's scalar values", async () => {
+    // Arrange
+    await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
+    await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
+    await writeFile(configPath, "uiScale: 1.5\n", "utf8");
 
-		// Act
-		await migrateLegacyConfigIfNeeded();
-		const combined = parseDocument(await Bun.file(configPath).text()).toJS();
+    // Act
+    await migrateLegacyConfigIfNeeded();
+    const combined = parseDocument(await Bun.file(configPath).text()).toJS();
 
-		// Assert
-		expect(combined.uiScale).toBe(1.5);
-	});
+    // Assert
+    expect(combined.uiScale).toBe(1.5);
+  });
 
-	test("is a no-op crash-recovery cleanup when config.yaml is already the new nested shape", async () => {
-		// Arrange — a previous run wrote the combined file but crashed before deleting the
-		// legacy ones
-		await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
-		await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
-		await writeFile(
-			configPath,
-			"healthCheckTimeoutMs: 5000\nmaxParallelFrameLoads: 3\nuiScale: 1\nworkspaces: []\n",
-			"utf8",
-		);
+  test("is a no-op crash-recovery cleanup when config.yaml is already the new nested shape", async () => {
+    // Arrange — a previous run wrote the combined file but crashed before deleting the
+    // legacy ones
+    await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
+    await writeFile(servicesPath, LEGACY_SERVICES_YAML, "utf8");
+    await writeFile(
+      configPath,
+      "healthCheckTimeoutMs: 5000\nmaxParallelFrameLoads: 3\nuiScale: 1\nworkspaces: []\n",
+      "utf8",
+    );
 
-		// Act
-		await migrateLegacyConfigIfNeeded();
-		const combined = parseDocument(await Bun.file(configPath).text()).toJS();
+    // Act
+    await migrateLegacyConfigIfNeeded();
+    const combined = parseDocument(await Bun.file(configPath).text()).toJS();
 
-		// Assert — untouched (still empty workspaces, from the already-migrated file, not
-		// re-derived from the stale legacy files)
-		expect(combined.workspaces).toEqual([]);
-		expect(existsSync(servicesPath)).toBe(false);
-		expect(existsSync(workspacesPath)).toBe(false);
-	});
+    // Assert — untouched (still empty workspaces, from the already-migrated file, not
+    // re-derived from the stale legacy files)
+    expect(combined.workspaces).toEqual([]);
+    expect(existsSync(servicesPath)).toBe(false);
+    expect(existsSync(workspacesPath)).toBe(false);
+  });
 
-	test("throws when only one of the two legacy files exists", async () => {
-		// Arrange
-		await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
+  test("throws when only one of the two legacy files exists", async () => {
+    // Arrange
+    await writeFile(workspacesPath, LEGACY_WORKSPACES_YAML, "utf8");
 
-		// Act & Assert
-		await expect(migrateLegacyConfigIfNeeded()).rejects.toThrow();
-		expect(existsSync(configPath)).toBe(false);
-	});
+    // Act & Assert
+    await expect(migrateLegacyConfigIfNeeded()).rejects.toThrow();
+    expect(existsSync(configPath)).toBe(false);
+  });
 });

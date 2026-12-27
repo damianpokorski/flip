@@ -11,53 +11,53 @@ let file = $state<RawFile | null>(null);
 let regenerating = $state(false);
 
 onMount(async () => {
-	await appState.refresh();
-	const { data, error } = await api.api.config.raw.get();
-	file = error ? null : data;
+  await appState.refresh();
+  const { data, error } = await api.api.config.raw.get();
+  file = error ? null : data;
 });
 
 async function regenerateProxySecret() {
-	if (
-		!confirm(
-			"Regenerate the proxy secret? Every currently proxied service will need to log in again.",
-		)
-	) {
-		return;
-	}
-	regenerating = true;
-	const { error } = await api.api.config["proxy-secret"].regenerate.post();
-	regenerating = false;
-	if (error) {
-		console.error("Failed to regenerate proxy secret", error);
-		return;
-	}
-	const { data } = await api.api.config.raw.get();
-	if (data) file = data;
+  if (
+    !confirm(
+      "Regenerate the proxy secret? Every currently proxied service will need to log in again.",
+    )
+  ) {
+    return;
+  }
+  regenerating = true;
+  const { error } = await api.api.config["proxy-secret"].regenerate.post();
+  regenerating = false;
+  if (error) {
+    console.error("Failed to regenerate proxy secret", error);
+    return;
+  }
+  const { data } = await api.api.config.raw.get();
+  if (data) file = data;
 }
 
 function classifyLine(line: string): string {
-	const trimmed = line.trim();
-	if (trimmed.startsWith("#")) return "var(--text-5)";
-	if (trimmed.startsWith("-")) return "var(--code-list)";
-	if (/^\S+:\s*$/.test(trimmed) && !/^\s/.test(line))
-		return "var(--code-key-top)";
-	if (/^[\w.-]+:\s*$/.test(trimmed)) return "var(--code-key)";
-	if (/^[\w.-]+:\s*\S/.test(trimmed)) return "var(--code-value)";
-	return "var(--code-inline)";
+  const trimmed = line.trim();
+  if (trimmed.startsWith("#")) return "var(--text-5)";
+  if (trimmed.startsWith("-")) return "var(--code-list)";
+  if (/^\S+:\s*$/.test(trimmed) && !/^\s/.test(line))
+    return "var(--code-key-top)";
+  if (/^[\w.-]+:\s*$/.test(trimmed)) return "var(--code-key)";
+  if (/^[\w.-]+:\s*\S/.test(trimmed)) return "var(--code-value)";
+  return "var(--code-inline)";
 }
 
 function relativeTime(iso: string): string {
-	const ms = Date.now() - new Date(iso).getTime();
-	const minutes = Math.floor(ms / 60_000);
-	if (minutes < 1) return "just now";
-	if (minutes < 60) return `${minutes}m ago`;
-	const hours = Math.floor(minutes / 60);
-	if (hours < 24) return `${hours}h ago`;
-	return `${Math.floor(hours / 24)}d ago`;
+  const ms = Date.now() - new Date(iso).getTime();
+  const minutes = Math.floor(ms / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return `${Math.floor(hours / 24)}d ago`;
 }
 
 async function copy(content: string) {
-	await navigator.clipboard.writeText(content);
+  await navigator.clipboard.writeText(content);
 }
 </script>
 

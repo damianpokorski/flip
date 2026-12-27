@@ -2,13 +2,13 @@
 import { isActivationKey } from "$lib/keyboard";
 
 let {
-	on = $bindable(false),
-	label,
-	hint,
+  on = $bindable(false),
+  label,
+  hint,
 }: {
-	on?: boolean;
-	label: string;
-	hint?: string;
+  on?: boolean;
+  label: string;
+  hint?: string;
 } = $props();
 </script>
 

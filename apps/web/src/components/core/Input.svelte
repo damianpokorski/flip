@@ -2,25 +2,25 @@
 import type { Snippet } from "svelte";
 
 let {
-	value = $bindable(""),
-	placeholder,
-	glyph,
-	size = "md",
-	focused = false,
-	suffix,
-	autofocus = false,
-	ref = $bindable<HTMLInputElement | undefined>(undefined),
-	...rest
+  value = $bindable(""),
+  placeholder,
+  glyph,
+  size = "md",
+  focused = false,
+  suffix,
+  autofocus = false,
+  ref = $bindable<HTMLInputElement | undefined>(undefined),
+  ...rest
 }: {
-	value?: string;
-	placeholder?: string;
-	glyph?: string;
-	size?: "lg" | "md" | "sm";
-	focused?: boolean;
-	suffix?: Snippet;
-	autofocus?: boolean;
-	ref?: HTMLInputElement;
-	[key: string]: unknown;
+  value?: string;
+  placeholder?: string;
+  glyph?: string;
+  size?: "lg" | "md" | "sm";
+  focused?: boolean;
+  suffix?: Snippet;
+  autofocus?: boolean;
+  ref?: HTMLInputElement;
+  [key: string]: unknown;
 } = $props();
 
 let domFocused = $state(false);

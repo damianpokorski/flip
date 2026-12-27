@@ -1,10 +1,10 @@
 <script lang="ts">
 import { onMount } from "svelte";
 import {
-	type DndEvent,
-	dndzone,
-	dragHandle,
-	dragHandleZone,
+  type DndEvent,
+  dndzone,
+  dragHandle,
+  dragHandleZone,
 } from "svelte-dnd-action";
 import type { ServiceData, WorkspaceData } from "$lib/api";
 import { createApi } from "$lib/api";
@@ -37,168 +37,168 @@ let renameLabel = $state("");
 let dragActive = $state(false);
 
 onMount(() => {
-	appState.refresh();
+  appState.refresh();
 });
 
 // Rebuild the board from canonical data whenever it changes underneath us — cheap enough
 // at personal-install scale, and keeps the board correct after any API round trip.
 $effect(() => {
-	if (dragActive) return;
-	columnItems = appState.workspaces.map((workspace) => ({
-		id: workspace.id,
-		workspace,
-	}));
-	const next: Record<string, CardItem[]> = {};
-	for (const workspace of appState.workspaces) {
-		next[workspace.id] = appState.services
-			.filter((service) => service.ws === workspace.id)
-			.map((service) => ({ id: service.id, service }));
-	}
-	columnCards = next;
+  if (dragActive) return;
+  columnItems = appState.workspaces.map((workspace) => ({
+    id: workspace.id,
+    workspace,
+  }));
+  const next: Record<string, CardItem[]> = {};
+  for (const workspace of appState.workspaces) {
+    next[workspace.id] = appState.services
+      .filter((service) => service.ws === workspace.id)
+      .map((service) => ({ id: service.id, service }));
+  }
+  columnCards = next;
 });
 
 function handleCardConsider(
-	workspaceId: string,
-	e: CustomEvent<DndEvent<CardItem>>,
+  workspaceId: string,
+  e: CustomEvent<DndEvent<CardItem>>,
 ) {
-	dragActive = true;
-	columnCards = { ...columnCards, [workspaceId]: e.detail.items };
+  dragActive = true;
+  columnCards = { ...columnCards, [workspaceId]: e.detail.items };
 }
 
 async function handleCardFinalize(
-	workspaceId: string,
-	e: CustomEvent<DndEvent<CardItem>>,
+  workspaceId: string,
+  e: CustomEvent<DndEvent<CardItem>>,
 ) {
-	columnCards = { ...columnCards, [workspaceId]: e.detail.items };
+  columnCards = { ...columnCards, [workspaceId]: e.detail.items };
 
-	// A service now belongs to exactly one column — the moved card is whichever item in the
-	// destination zone doesn't already have that workspace as its `ws` (a re-drop into the
-	// same column is a no-op, since every existing card there already matches).
-	const moved = e.detail.items.find((item) => item.service.ws !== workspaceId);
-	if (moved) {
-		const toName =
-			appState.workspaces.find((w) => w.id === workspaceId)?.name ??
-			workspaceId;
-		dragStatus = `${moved.service.name} → ${toName}`;
-		const { error } = await api.api
-			.services({ id: moved.service.id })
-			.put({ ...moved.service, ws: workspaceId });
-		if (error) console.error("Failed to update service workspace", error);
-		await appState.refresh();
-		dragActive = false;
-		return;
-	}
+  // A service now belongs to exactly one column — the moved card is whichever item in the
+  // destination zone doesn't already have that workspace as its `ws` (a re-drop into the
+  // same column is a no-op, since every existing card there already matches).
+  const moved = e.detail.items.find((item) => item.service.ws !== workspaceId);
+  if (moved) {
+    const toName =
+      appState.workspaces.find((w) => w.id === workspaceId)?.name ??
+      workspaceId;
+    dragStatus = `${moved.service.name} → ${toName}`;
+    const { error } = await api.api
+      .services({ id: moved.service.id })
+      .put({ ...moved.service, ws: workspaceId });
+    if (error) console.error("Failed to update service workspace", error);
+    await appState.refresh();
+    dragActive = false;
+    return;
+  }
 
-	// A cross-column drag fires `finalize` on the source zone too, once the card has left it —
-	// its remaining items all still match `workspaceId` (same as a real same-column reorder), so
-	// tell the two apart by whether this zone's card set is unchanged from canonical: a card
-	// actually missing here means this is that source-zone echo, already handled by the
-	// destination zone's own finalize above — nothing to persist.
-	const newIds = e.detail.items.map((item) => item.id);
-	const canonicalIds = appState.services
-		.filter((service) => service.ws === workspaceId)
-		.map((service) => service.id);
-	const isSameCardSet =
-		newIds.length === canonicalIds.length &&
-		canonicalIds.every((id) => newIds.includes(id));
-	if (isSameCardSet) {
-		// Reordering within a column: services are nested under their workspace on disk, so
-		// the reorder endpoint only ever needs this column's own ids.
-		const { error } = await api.api.services.reorder.patch({
-			workspaceId,
-			ids: newIds,
-		});
-		if (error) console.error("Failed to reorder services", error);
-		await appState.refresh();
-	}
-	dragActive = false;
+  // A cross-column drag fires `finalize` on the source zone too, once the card has left it —
+  // its remaining items all still match `workspaceId` (same as a real same-column reorder), so
+  // tell the two apart by whether this zone's card set is unchanged from canonical: a card
+  // actually missing here means this is that source-zone echo, already handled by the
+  // destination zone's own finalize above — nothing to persist.
+  const newIds = e.detail.items.map((item) => item.id);
+  const canonicalIds = appState.services
+    .filter((service) => service.ws === workspaceId)
+    .map((service) => service.id);
+  const isSameCardSet =
+    newIds.length === canonicalIds.length &&
+    canonicalIds.every((id) => newIds.includes(id));
+  if (isSameCardSet) {
+    // Reordering within a column: services are nested under their workspace on disk, so
+    // the reorder endpoint only ever needs this column's own ids.
+    const { error } = await api.api.services.reorder.patch({
+      workspaceId,
+      ids: newIds,
+    });
+    if (error) console.error("Failed to reorder services", error);
+    await appState.refresh();
+  }
+  dragActive = false;
 }
 
 function handleColumnConsider(e: CustomEvent<DndEvent<ColumnItem>>) {
-	dragActive = true;
-	columnItems = e.detail.items;
+  dragActive = true;
+  columnItems = e.detail.items;
 }
 
 async function handleColumnFinalize(e: CustomEvent<DndEvent<ColumnItem>>) {
-	columnItems = e.detail.items;
-	const { error } = await api.api.workspaces.reorder.patch({
-		ids: columnItems.map((item) => item.id),
-	});
-	if (error) {
-		console.error("Failed to reorder workspaces", error);
-		await appState.refresh();
-	}
-	dragActive = false;
+  columnItems = e.detail.items;
+  const { error } = await api.api.workspaces.reorder.patch({
+    ids: columnItems.map((item) => item.id),
+  });
+  if (error) {
+    console.error("Failed to reorder workspaces", error);
+    await appState.refresh();
+  }
+  dragActive = false;
 }
 
 async function addWorkspace() {
-	if (!newWorkspaceName || !newWorkspaceLabel) return;
-	const { error } = await api.api.workspaces.post({
-		name: newWorkspaceName,
-		label: newWorkspaceLabel,
-	});
-	if (error) {
-		console.error("Failed to create workspace", error);
-		return;
-	}
-	newWorkspaceName = "";
-	newWorkspaceLabel = "";
-	addingWorkspace = false;
-	await appState.refresh();
+  if (!newWorkspaceName || !newWorkspaceLabel) return;
+  const { error } = await api.api.workspaces.post({
+    name: newWorkspaceName,
+    label: newWorkspaceLabel,
+  });
+  if (error) {
+    console.error("Failed to create workspace", error);
+    return;
+  }
+  newWorkspaceName = "";
+  newWorkspaceLabel = "";
+  addingWorkspace = false;
+  await appState.refresh();
 }
 
 // The same target WorkspacesService.delete's cascade reassigns to: the first remaining
 // workspace (by display order) that isn't the one being deleted — mirrored here client-side
 // purely to name it in the confirm dialog, not to make the actual deletion decision.
 function fallbackWorkspaceName(id: string): string | undefined {
-	return appState.workspaces.find((workspace) => workspace.id !== id)?.name;
+  return appState.workspaces.find((workspace) => workspace.id !== id)?.name;
 }
 
 function startRename(workspace: WorkspaceData) {
-	openMenuId = null;
-	renamingId = workspace.id;
-	renameName = workspace.name;
-	renameLabel = workspace.label;
+  openMenuId = null;
+  renamingId = workspace.id;
+  renameName = workspace.name;
+  renameLabel = workspace.label;
 }
 
 function cancelRename() {
-	renamingId = null;
+  renamingId = null;
 }
 
 async function saveRename() {
-	if (!renamingId || !renameName || !renameLabel) return;
-	const { error } = await api.api
-		.workspaces({ id: renamingId })
-		.put({ name: renameName, label: renameLabel });
-	if (error) {
-		console.error("Failed to rename workspace", error);
-		return;
-	}
-	renamingId = null;
-	await appState.refresh();
+  if (!renamingId || !renameName || !renameLabel) return;
+  const { error } = await api.api
+    .workspaces({ id: renamingId })
+    .put({ name: renameName, label: renameLabel });
+  if (error) {
+    console.error("Failed to rename workspace", error);
+    return;
+  }
+  renamingId = null;
+  await appState.refresh();
 }
 
 async function removeWorkspace(workspace: WorkspaceData) {
-	openMenuId = null;
-	const fallbackName = fallbackWorkspaceName(workspace.id);
-	if (!fallbackName) return;
-	const count = columnCards[workspace.id]?.length ?? 0;
-	const message =
-		count > 0
-			? `Delete "${workspace.name}"? ${count} service${count === 1 ? "" : "s"} will move to "${fallbackName}".`
-			: `Delete "${workspace.name}"?`;
-	if (!confirm(message)) return;
-	const { error } = await api.api.workspaces({ id: workspace.id }).delete();
-	if (error) {
-		console.error("Failed to delete workspace", error);
-		return;
-	}
-	await appState.refresh();
+  openMenuId = null;
+  const fallbackName = fallbackWorkspaceName(workspace.id);
+  if (!fallbackName) return;
+  const count = columnCards[workspace.id]?.length ?? 0;
+  const message =
+    count > 0
+      ? `Delete "${workspace.name}"? ${count} service${count === 1 ? "" : "s"} will move to "${fallbackName}".`
+      : `Delete "${workspace.name}"?`;
+  if (!confirm(message)) return;
+  const { error } = await api.api.workspaces({ id: workspace.id }).delete();
+  if (error) {
+    console.error("Failed to delete workspace", error);
+    return;
+  }
+  await appState.refresh();
 }
 
 function onRenameKeydown(e: KeyboardEvent) {
-	if (e.key === "Enter") saveRename();
-	if (e.key === "Escape") cancelRename();
+  if (e.key === "Enter") saveRename();
+  if (e.key === "Escape") cancelRename();
 }
 </script>
 

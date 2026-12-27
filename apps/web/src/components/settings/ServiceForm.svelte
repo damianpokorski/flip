@@ -14,66 +14,66 @@ import InjectionList from "./InjectionList.svelte";
 import Toggle from "./Toggle.svelte";
 
 const TILE_HUES: TileHue[] = [
-	"sapphire",
-	"blue",
-	"mauve",
-	"green",
-	"yellow",
-	"peach",
-	"pink",
-	"teal",
-	"sky",
-	"lavender",
-	"flamingo",
-	"rosewater",
+  "sapphire",
+  "blue",
+  "mauve",
+  "green",
+  "yellow",
+  "peach",
+  "pink",
+  "teal",
+  "sky",
+  "lavender",
+  "flamingo",
+  "rosewater",
 ];
 
 let {
-	label,
-	url = $bindable(""),
-	name = $bindable(""),
-	mark = $bindable(""),
-	hue = $bindable<TileHue | null>(null),
-	host = $bindable(""),
-	healthCheckUrl = $bindable<string | null>(null),
-	source = $bindable<"external" | "local">("external"),
-	localSlug = $bindable<string | null>(null),
-	ws = $bindable<string>(""),
-	pin = $bindable<string | null>(null),
-	codes = $bindable("200"),
-	every = $bindable("30s"),
-	target = $bindable<"frame" | "external">("frame"),
-	proxyHeaders = $bindable(false),
-	inject = $bindable<Injection[]>([]),
-	lazyLoad = $bindable(false),
-	proxyAvailable = false,
-	sites = [],
-	workspaces,
-	onsave,
-	oncancel,
+  label,
+  url = $bindable(""),
+  name = $bindable(""),
+  mark = $bindable(""),
+  hue = $bindable<TileHue | null>(null),
+  host = $bindable(""),
+  healthCheckUrl = $bindable<string | null>(null),
+  source = $bindable<"external" | "local">("external"),
+  localSlug = $bindable<string | null>(null),
+  ws = $bindable<string>(""),
+  pin = $bindable<string | null>(null),
+  codes = $bindable("200"),
+  every = $bindable("30s"),
+  target = $bindable<"frame" | "external">("frame"),
+  proxyHeaders = $bindable(false),
+  inject = $bindable<Injection[]>([]),
+  lazyLoad = $bindable(false),
+  proxyAvailable = false,
+  sites = [],
+  workspaces,
+  onsave,
+  oncancel,
 }: {
-	label: string;
-	url?: string;
-	name?: string;
-	mark?: string;
-	hue?: TileHue | null;
-	host?: string;
-	healthCheckUrl?: string | null;
-	source?: "external" | "local";
-	localSlug?: string | null;
-	ws?: string;
-	pin?: string | null;
-	codes?: string;
-	every?: string;
-	target?: "frame" | "external";
-	proxyHeaders?: boolean;
-	inject?: Injection[];
-	lazyLoad?: boolean;
-	proxyAvailable?: boolean;
-	sites?: { slug: string; inUse: boolean }[];
-	workspaces: { id: string; name: string }[];
-	onsave: () => void;
-	oncancel: () => void;
+  label: string;
+  url?: string;
+  name?: string;
+  mark?: string;
+  hue?: TileHue | null;
+  host?: string;
+  healthCheckUrl?: string | null;
+  source?: "external" | "local";
+  localSlug?: string | null;
+  ws?: string;
+  pin?: string | null;
+  codes?: string;
+  every?: string;
+  target?: "frame" | "external";
+  proxyHeaders?: boolean;
+  inject?: Injection[];
+  lazyLoad?: boolean;
+  proxyAvailable?: boolean;
+  sites?: { slug: string; inUse: boolean }[];
+  workspaces: { id: string; name: string }[];
+  onsave: () => void;
+  oncancel: () => void;
 } = $props();
 
 let markTouched = $state(false);
@@ -85,60 +85,60 @@ let probeResult = $state<ProbeResult | null>(null);
 let probeError = $state(false);
 
 $effect(() => {
-	if (!markTouched && name.length > 0) {
-		mark = name.slice(0, 2).toUpperCase();
-	}
+  if (!markTouched && name.length > 0) {
+    mark = name.slice(0, 2).toUpperCase();
+  }
 });
 
 $effect(() => {
-	if (source === "external" && !host && url) {
-		try {
-			host = new URL(url).host;
-		} catch {
-			// not a valid absolute URL yet — leave host as-is
-		}
-	}
+  if (source === "external" && !host && url) {
+    try {
+      host = new URL(url).host;
+    } catch {
+      // not a valid absolute URL yet — leave host as-is
+    }
+  }
 });
 
 $effect(() => {
-	if (source === "local" && !host && localSlug) {
-		host = localSlug;
-	}
+  if (source === "local" && !host && localSlug) {
+    host = localSlug;
+  }
 });
 
 function selectSite(slug: string) {
-	localSlug = slug;
+  localSlug = slug;
 }
 
 async function probe() {
-	if (!url) return;
-	probing = true;
-	probeError = false;
-	try {
-		const api = createApi();
-		const { data, error } = await api.api.services.probe.post({ url });
-		if (error) throw error;
-		probeResult = data;
-		// A probe that finds a service non-embeddable would normally fall back to opening it
-		// externally — but if FLIP's own header-stripping proxy is configured, suggest routing
-		// through it instead, so the service can stay embedded.
-		if (!data.embeddable && proxyAvailable) {
-			target = "frame";
-			proxyHeaders = true;
-		} else {
-			target = data.suggestedTarget;
-		}
-		if (!name && data.title) name = data.title;
-	} catch {
-		probeResult = null;
-		probeError = true;
-	} finally {
-		probing = false;
-	}
+  if (!url) return;
+  probing = true;
+  probeError = false;
+  try {
+    const api = createApi();
+    const { data, error } = await api.api.services.probe.post({ url });
+    if (error) throw error;
+    probeResult = data;
+    // A probe that finds a service non-embeddable would normally fall back to opening it
+    // externally — but if FLIP's own header-stripping proxy is configured, suggest routing
+    // through it instead, so the service can stay embedded.
+    if (!data.embeddable && proxyAvailable) {
+      target = "frame";
+      proxyHeaders = true;
+    } else {
+      target = data.suggestedTarget;
+    }
+    if (!name && data.title) name = data.title;
+  } catch {
+    probeResult = null;
+    probeError = true;
+  } finally {
+    probing = false;
+  }
 }
 
 function selectWorkspace(id: string) {
-	ws = id;
+  ws = id;
 }
 
 // Roving tabindex for the three radiogroups below: only the checked option (or the first
@@ -151,110 +151,110 @@ function selectWorkspace(id: string) {
 // even though the assignment itself works fine (same reasoning as Frame.svelte's registerFrame).
 const siteRefs: Record<string, HTMLElement> = {};
 function registerSiteRef(node: HTMLElement, slug: string) {
-	siteRefs[slug] = node;
-	return { destroy: () => delete siteRefs[slug] };
+  siteRefs[slug] = node;
+  return { destroy: () => delete siteRefs[slug] };
 }
 const workspaceRefs: Record<string, HTMLElement> = {};
 function registerWorkspaceRef(node: HTMLElement, id: string) {
-	workspaceRefs[id] = node;
-	return { destroy: () => delete workspaceRefs[id] };
+  workspaceRefs[id] = node;
+  return { destroy: () => delete workspaceRefs[id] };
 }
 const hueRefs: Partial<Record<TileHue, HTMLElement>> = {};
 function registerHueRef(node: HTMLElement, h: TileHue) {
-	hueRefs[h] = node;
-	return { destroy: () => delete hueRefs[h] };
+  hueRefs[h] = node;
+  return { destroy: () => delete hueRefs[h] };
 }
 
 const siteRovingSlug = $derived(
-	sites.some((site) => site.slug === localSlug) ? localSlug : sites[0]?.slug,
+  sites.some((site) => site.slug === localSlug) ? localSlug : sites[0]?.slug,
 );
 const workspaceRovingId = $derived(
-	workspaces.some((workspace) => workspace.id === ws) ? ws : workspaces[0]?.id,
+  workspaces.some((workspace) => workspace.id === ws) ? ws : workspaces[0]?.id,
 );
 const hueRovingHue = $derived(hue ?? TILE_HUES[0]);
 
 function moveRadioFocus<T>(
-	e: KeyboardEvent,
-	items: T[],
-	current: T,
-	getId: (item: T) => string,
-	refs: Record<string, HTMLElement | undefined>,
-	select: (id: string) => void,
+  e: KeyboardEvent,
+  items: T[],
+  current: T,
+  getId: (item: T) => string,
+  refs: Record<string, HTMLElement | undefined>,
+  select: (id: string) => void,
 ): boolean {
-	let delta = 0;
-	if (e.key === "ArrowRight" || e.key === "ArrowDown") delta = 1;
-	else if (e.key === "ArrowLeft" || e.key === "ArrowUp") delta = -1;
-	if (delta === 0 || items.length === 0) return false;
-	e.preventDefault();
-	const currentIndex = items.indexOf(current);
-	const next = items[(currentIndex + delta + items.length) % items.length];
-	// biome-ignore lint/style/noNonNullAssertion: modulo over a non-empty array is always in range
-	const nextId = getId(next!);
-	select(nextId);
-	refs[nextId]?.focus();
-	return true;
+  let delta = 0;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") delta = 1;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowUp") delta = -1;
+  if (delta === 0 || items.length === 0) return false;
+  e.preventDefault();
+  const currentIndex = items.indexOf(current);
+  const next = items[(currentIndex + delta + items.length) % items.length];
+  // biome-ignore lint/style/noNonNullAssertion: modulo over a non-empty array is always in range
+  const nextId = getId(next!);
+  select(nextId);
+  refs[nextId]?.focus();
+  return true;
 }
 
 function onSiteKeydown(e: KeyboardEvent, site: { slug: string }) {
-	if (moveRadioFocus(e, sites, site, (s) => s.slug, siteRefs, selectSite))
-		return;
-	if (isActivationKey(e)) {
-		e.preventDefault();
-		selectSite(site.slug);
-	}
+  if (moveRadioFocus(e, sites, site, (s) => s.slug, siteRefs, selectSite))
+    return;
+  if (isActivationKey(e)) {
+    e.preventDefault();
+    selectSite(site.slug);
+  }
 }
 
 function onWorkspaceKeydown(e: KeyboardEvent, workspace: { id: string }) {
-	if (
-		moveRadioFocus(
-			e,
-			workspaces,
-			workspace,
-			(w) => w.id,
-			workspaceRefs,
-			selectWorkspace,
-		)
-	) {
-		return;
-	}
-	if (isActivationKey(e)) {
-		e.preventDefault();
-		selectWorkspace(workspace.id);
-	}
+  if (
+    moveRadioFocus(
+      e,
+      workspaces,
+      workspace,
+      (w) => w.id,
+      workspaceRefs,
+      selectWorkspace,
+    )
+  ) {
+    return;
+  }
+  if (isActivationKey(e)) {
+    e.preventDefault();
+    selectWorkspace(workspace.id);
+  }
 }
 
 function onHueKeydown(e: KeyboardEvent, h: TileHue) {
-	if (hue === null) return;
-	if (
-		moveRadioFocus(
-			e,
-			TILE_HUES,
-			h,
-			(x) => x,
-			hueRefs,
-			(nextHue) => {
-				hue = nextHue as TileHue;
-				lastPickedHue = nextHue as TileHue;
-			},
-		)
-	) {
-		return;
-	}
-	if (isActivationKey(e)) {
-		e.preventDefault();
-		hue = h;
-		lastPickedHue = h;
-	}
+  if (hue === null) return;
+  if (
+    moveRadioFocus(
+      e,
+      TILE_HUES,
+      h,
+      (x) => x,
+      hueRefs,
+      (nextHue) => {
+        hue = nextHue as TileHue;
+        lastPickedHue = nextHue as TileHue;
+      },
+    )
+  ) {
+    return;
+  }
+  if (isActivationKey(e)) {
+    e.preventDefault();
+    hue = h;
+    lastPickedHue = h;
+  }
 }
 
 const probeHint = $derived.by(() => {
-	if (probing) return "probing…";
-	if (probeError) return "couldn't reach that URL";
-	if (!probeResult) return null;
-	const parts = [`${probeResult.statusCode ?? "no response"}`];
-	if (probeResult.title) parts.push(`page title "${probeResult.title}"`);
-	parts.push(probeResult.embeddable ? "embeds fine" : "refuses to embed");
-	return `probed · ${parts.join(" · ")}`;
+  if (probing) return "probing…";
+  if (probeError) return "couldn't reach that URL";
+  if (!probeResult) return null;
+  const parts = [`${probeResult.statusCode ?? "no response"}`];
+  if (probeResult.title) parts.push(`page title "${probeResult.title}"`);
+  parts.push(probeResult.embeddable ? "embeds fine" : "refuses to embed");
+  return `probed · ${parts.join(" · ")}`;
 });
 </script>
 

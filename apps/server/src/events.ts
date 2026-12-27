@@ -12,4 +12,4 @@ export const notifyDataChanged = () => dataEvents.emit("change");
 // Per-service up/down/latency status changed. Payload: a partial map of serviceId -> status,
 // so the client can patch its state instead of refetching the whole service list.
 export const notifyHealthChanged = (payload: unknown) =>
-	dataEvents.emit("health", payload);
+  dataEvents.emit("health", payload);

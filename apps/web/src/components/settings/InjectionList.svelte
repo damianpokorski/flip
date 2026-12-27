@@ -10,28 +10,28 @@ import FieldLabel from "./FieldLabel.svelte";
 let { rows = $bindable<Injection[]>([]) }: { rows?: Injection[] } = $props();
 
 const KINDS: { kind: InjectionKind; label: string; placeholder: string }[] = [
-	{ kind: "requestHeader", label: "request header", placeholder: "X-Header" },
-	{ kind: "responseHeader", label: "response header", placeholder: "X-Header" },
-	{ kind: "cookie", label: "cookie", placeholder: "name" },
-	{ kind: "query", label: "query param", placeholder: "param" },
-	{ kind: "localStorage", label: "localStorage", placeholder: "key" },
+  { kind: "requestHeader", label: "request header", placeholder: "X-Header" },
+  { kind: "responseHeader", label: "response header", placeholder: "X-Header" },
+  { kind: "cookie", label: "cookie", placeholder: "name" },
+  { kind: "query", label: "query param", placeholder: "param" },
+  { kind: "localStorage", label: "localStorage", placeholder: "key" },
 ];
 
 function placeholderFor(kind: InjectionKind): string {
-	return KINDS.find((k) => k.kind === kind)?.placeholder ?? "key";
+  return KINDS.find((k) => k.kind === kind)?.placeholder ?? "key";
 }
 
 function addRow() {
-	rows = [...rows, { kind: "requestHeader", key: "", value: "" }];
+  rows = [...rows, { kind: "requestHeader", key: "", value: "" }];
 }
 
 function removeRow(index: number) {
-	rows = rows.filter((_, i) => i !== index);
+  rows = rows.filter((_, i) => i !== index);
 }
 
 // Copies each row so later edits never write back into the shared preset constant.
 function applyPreset(presetRows: readonly Injection[]) {
-	rows = [...rows, ...presetRows.map((row) => ({ ...row }))];
+  rows = [...rows, ...presetRows.map((row) => ({ ...row }))];
 }
 </script>
 

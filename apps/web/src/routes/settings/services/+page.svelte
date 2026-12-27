@@ -16,38 +16,38 @@ let filter = $state("");
 let openMenuId = $state<string | null>(null);
 
 onMount(() => {
-	appState.refresh();
+  appState.refresh();
 });
 
 function workspaceName(ws: string): string {
-	return (
-		appState.workspaces.find((workspace) => workspace.id === ws)?.name ?? ws
-	);
+  return (
+    appState.workspaces.find((workspace) => workspace.id === ws)?.name ?? ws
+  );
 }
 
 const filtered = $derived(
-	appState.services.filter((service) =>
-		service.name.toLowerCase().includes(filter.toLowerCase()),
-	),
+  appState.services.filter((service) =>
+    service.name.toLowerCase().includes(filter.toLowerCase()),
+  ),
 );
 const downCount = $derived(
-	appState.services.filter((service) => service.health.bucket === "down")
-		.length,
+  appState.services.filter((service) => service.health.bucket === "down")
+    .length,
 );
 const slowCount = $derived(
-	appState.services.filter((service) => service.health.bucket === "slow")
-		.length,
+  appState.services.filter((service) => service.health.bucket === "slow")
+    .length,
 );
 
 async function remove(id: string) {
-	openMenuId = null;
-	if (!confirm("Delete this service?")) return;
-	const { error } = await api.api.services({ id }).delete();
-	if (error) {
-		console.error("Failed to delete service", error);
-		return;
-	}
-	await appState.refresh();
+  openMenuId = null;
+  if (!confirm("Delete this service?")) return;
+  const { error } = await api.api.services({ id }).delete();
+  if (error) {
+    console.error("Failed to delete service", error);
+    return;
+  }
+  await appState.refresh();
 }
 </script>
 

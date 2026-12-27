@@ -5,21 +5,21 @@ import Latency from "../status/Latency.svelte";
 import ServiceMark from "./ServiceMark.svelte";
 
 let {
-	name,
-	mark,
-	hue,
-	ms,
-	host,
-	active = false,
-	onclick,
+  name,
+  mark,
+  hue,
+  ms,
+  host,
+  active = false,
+  onclick,
 }: {
-	name: string;
-	mark: string;
-	hue: TileHue;
-	ms: number | null;
-	host?: string;
-	active?: boolean;
-	onclick?: () => void;
+  name: string;
+  mark: string;
+  hue: TileHue;
+  ms: number | null;
+  host?: string;
+  active?: boolean;
+  onclick?: () => void;
 } = $props();
 </script>
 

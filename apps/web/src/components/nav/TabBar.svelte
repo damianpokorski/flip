@@ -4,13 +4,13 @@ import { isActivationKey } from "$lib/keyboard";
 type Tab = string | { name: string; disabled?: boolean };
 
 let {
-	tabs,
-	active,
-	onselect,
+  tabs,
+  active,
+  onselect,
 }: {
-	tabs: Tab[];
-	active: string;
-	onselect?: (name: string) => void;
+  tabs: Tab[];
+  active: string;
+  onselect?: (name: string) => void;
 } = $props();
 
 const nameOf = (tab: Tab) => (typeof tab === "string" ? tab : tab.name);

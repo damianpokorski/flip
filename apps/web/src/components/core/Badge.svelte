@@ -2,13 +2,13 @@
 import type { Snippet } from "svelte";
 
 let {
-	children,
-	tone = "neutral",
-	upper = false,
+  children,
+  tone = "neutral",
+  upper = false,
 }: {
-	children: Snippet;
-	tone?: "neutral" | "accent" | "drag" | "quiet";
-	upper?: boolean;
+  children: Snippet;
+  tone?: "neutral" | "accent" | "drag" | "quiet";
+  upper?: boolean;
 } = $props();
 </script>
 

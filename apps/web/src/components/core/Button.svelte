@@ -2,21 +2,21 @@
 import type { Snippet } from "svelte";
 
 let {
-	children,
-	variant = "primary",
-	size = "md",
-	glyph,
-	disabled = false,
-	onclick,
-	...rest
+  children,
+  variant = "primary",
+  size = "md",
+  glyph,
+  disabled = false,
+  onclick,
+  ...rest
 }: {
-	children: Snippet;
-	variant?: "primary" | "ghost";
-	size?: "sm" | "md";
-	glyph?: string;
-	disabled?: boolean;
-	onclick?: () => void;
-	[key: string]: unknown;
+  children: Snippet;
+  variant?: "primary" | "ghost";
+  size?: "sm" | "md";
+  glyph?: string;
+  disabled?: boolean;
+  onclick?: () => void;
+  [key: string]: unknown;
 } = $props();
 </script>
 

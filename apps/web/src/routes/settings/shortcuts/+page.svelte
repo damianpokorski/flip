@@ -2,12 +2,12 @@
 import KeyCap from "../../../components/core/KeyCap.svelte";
 
 const SHORTCUTS: { label: string; keys: string[]; note?: string }[] = [
-	{ label: "Raise the HUD", keys: ["`"], note: "hold" },
-	{ label: "Move across the grid", keys: ["↑", "↓", "←", "→"] },
-	{ label: "Previous / next workspace", keys: ["⇧←", "⇧→"] },
-	{ label: "Jump to a pinned service", keys: ["`1", "…", "`0"] },
-	{ label: "Open the highlighted service", keys: ["⏎"] },
-	{ label: "Dismiss the HUD", keys: ["Esc"] },
+  { label: "Raise the HUD", keys: ["`"], note: "hold" },
+  { label: "Move across the grid", keys: ["↑", "↓", "←", "→"] },
+  { label: "Previous / next workspace", keys: ["⇧←", "⇧→"] },
+  { label: "Jump to a pinned service", keys: ["`1", "…", "`0"] },
+  { label: "Open the highlighted service", keys: ["⏎"] },
+  { label: "Dismiss the HUD", keys: ["Esc"] },
 ];
 </script>
 

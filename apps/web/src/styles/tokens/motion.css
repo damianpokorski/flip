@@ -19,23 +19,23 @@
    workspace pill brings it back over the same duration. */
 
 :root {
-	--dur-instant: 90ms; /* fill swaps, hover */
-	--dur-fast: 140ms; /* tab underline, chip selection */
-	--dur-hud: 180ms; /* HUD raise */
-	--dur-sheet: 220ms; /* sidebar collapse/reveal */
+  --dur-instant: 90ms; /* fill swaps, hover */
+  --dur-fast: 140ms; /* tab underline, chip selection */
+  --dur-hud: 180ms; /* HUD raise */
+  --dur-sheet: 220ms; /* sidebar collapse/reveal */
 
-	--ease-out: cubic-bezier(0.2, 0.8, 0.25, 1);
-	--ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-	--hud-scale-from: 0.98;
+  --hud-scale-from: 0.98;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	:root {
-		--dur-instant: 0ms;
-		--dur-fast: 0ms;
-		--dur-hud: 0ms;
-		--dur-sheet: 0ms;
-		--hud-scale-from: 1;
-	}
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-hud: 0ms;
+    --dur-sheet: 0ms;
+    --hud-scale-from: 1;
+  }
 }

@@ -10,8 +10,8 @@ const onShellRoute = $derived(page.url.pathname === "/");
 const onSettingsRoute = $derived(page.url.pathname.startsWith("/settings"));
 
 function selectWorkspace(id: string) {
-	appState.setActiveWorkspace(id);
-	goto("/");
+  appState.setActiveWorkspace(id);
+  goto("/");
 }
 </script>
 

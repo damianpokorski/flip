@@ -14,13 +14,13 @@ import { glob } from "astro/loaders";
 const stripNumericPrefix = (segment: string) => segment.replace(/^\d+-/, "");
 
 export const collections = {
-	docs: defineCollection({
-		loader: glob({
-			pattern: ["index.md", "[0-9]*/**/*.md"],
-			base: "./src/content/docs",
-			generateId: ({ entry }) =>
-				entry.replace(/\.md$/, "").split("/").map(stripNumericPrefix).join("/"),
-		}),
-		schema: docsSchema(),
-	}),
+  docs: defineCollection({
+    loader: glob({
+      pattern: ["index.md", "[0-9]*/**/*.md"],
+      base: "./src/content/docs",
+      generateId: ({ entry }) =>
+        entry.replace(/\.md$/, "").split("/").map(stripNumericPrefix).join("/"),
+    }),
+    schema: docsSchema(),
+  }),
 };

@@ -9,70 +9,70 @@ mock.module("@flip/env/server", () => ({ env: { DATA_DIR: tmpDir } }));
 const { listSiteSlugs, resolveSiteFile, sitesDir } = await import("./sites");
 
 afterAll(() => {
-	rmSync(tmpDir, { recursive: true, force: true });
+  rmSync(tmpDir, { recursive: true, force: true });
 });
 
 describe("listSiteSlugs", () => {
-	test("returns an empty list when sitesDir doesn't exist yet", async () => {
-		// Act
-		const slugs = await listSiteSlugs();
+  test("returns an empty list when sitesDir doesn't exist yet", async () => {
+    // Act
+    const slugs = await listSiteSlugs();
 
-		// Assert
-		expect(slugs).toEqual([]);
-	});
+    // Assert
+    expect(slugs).toEqual([]);
+  });
 
-	test("lists only directories, not files, under sitesDir", async () => {
-		// Arrange
-		mkdirSync(path.join(sitesDir(), "demo"), { recursive: true });
-		mkdirSync(path.join(sitesDir(), "blog"), { recursive: true });
-		await Bun.write(path.join(sitesDir(), "stray-file.txt"), "not a site");
+  test("lists only directories, not files, under sitesDir", async () => {
+    // Arrange
+    mkdirSync(path.join(sitesDir(), "demo"), { recursive: true });
+    mkdirSync(path.join(sitesDir(), "blog"), { recursive: true });
+    await Bun.write(path.join(sitesDir(), "stray-file.txt"), "not a site");
 
-		// Act
-		const slugs = await listSiteSlugs();
+    // Act
+    const slugs = await listSiteSlugs();
 
-		// Assert
-		expect(slugs.sort()).toEqual(["blog", "demo"]);
-	});
+    // Assert
+    expect(slugs.sort()).toEqual(["blog", "demo"]);
+  });
 });
 
 describe("resolveSiteFile", () => {
-	test("resolves a normal subpath within the site's folder", () => {
-		// Act
-		const resolved = resolveSiteFile("demo", "style.css");
+  test("resolves a normal subpath within the site's folder", () => {
+    // Act
+    const resolved = resolveSiteFile("demo", "style.css");
 
-		// Assert
-		expect(resolved).toBe(path.join(sitesDir(), "demo", "style.css"));
-	});
+    // Assert
+    expect(resolved).toBe(path.join(sitesDir(), "demo", "style.css"));
+  });
 
-	test("defaults to index.html when no subpath is given", () => {
-		// Act
-		const resolved = resolveSiteFile("demo", "");
+  test("defaults to index.html when no subpath is given", () => {
+    // Act
+    const resolved = resolveSiteFile("demo", "");
 
-		// Assert
-		expect(resolved).toBe(path.join(sitesDir(), "demo", "index.html"));
-	});
+    // Assert
+    expect(resolved).toBe(path.join(sitesDir(), "demo", "index.html"));
+  });
 
-	test("rejects a path-traversal attempt", () => {
-		// Act
-		const resolved = resolveSiteFile("demo", "../../etc/passwd");
+  test("rejects a path-traversal attempt", () => {
+    // Act
+    const resolved = resolveSiteFile("demo", "../../etc/passwd");
 
-		// Assert
-		expect(resolved).toBeNull();
-	});
+    // Assert
+    expect(resolved).toBeNull();
+  });
 
-	test("rejects a malformed slug", () => {
-		// Act
-		const resolved = resolveSiteFile("../evil", "index.html");
+  test("rejects a malformed slug", () => {
+    // Act
+    const resolved = resolveSiteFile("../evil", "index.html");
 
-		// Assert
-		expect(resolved).toBeNull();
-	});
+    // Assert
+    expect(resolved).toBeNull();
+  });
 
-	test("rejects an uppercase slug (not in the allowed pattern)", () => {
-		// Act
-		const resolved = resolveSiteFile("Demo", "index.html");
+  test("rejects an uppercase slug (not in the allowed pattern)", () => {
+    // Act
+    const resolved = resolveSiteFile("Demo", "index.html");
 
-		// Assert
-		expect(resolved).toBeNull();
-	});
+    // Assert
+    expect(resolved).toBeNull();
+  });
 });

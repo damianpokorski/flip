@@ -10,11 +10,11 @@ import ServiceCard from "../service/ServiceCard.svelte";
 // dimmed, still-visible Rest screen. `appState.hudTiles`/`hudTyping` are reused unmodified —
 // same alphabetical-then-filtered, 24-capped list desktop's Hud shows.
 let {
-	onClose,
-	onPick,
+  onClose,
+  onPick,
 }: {
-	onClose: () => void;
-	onPick: (id: string) => void;
+  onClose: () => void;
+  onPick: (id: string) => void;
 } = $props();
 
 let sheetEl: HTMLElement | undefined = $state();
@@ -24,16 +24,16 @@ let searchInputEl: HTMLInputElement | undefined = $state();
 // once the user has already focused something else earlier in the page's lifetime (opening
 // the switcher is itself triggered by a button click) — an explicit focus() on mount is.
 onMount(() => {
-	searchInputEl?.focus();
+  searchInputEl?.focus();
 });
 
 function focusableElements(): HTMLElement[] {
-	if (!sheetEl) return [];
-	return Array.from(
-		sheetEl.querySelectorAll<HTMLElement>(
-			'a[href], button, input, [tabindex]:not([tabindex="-1"])',
-		),
-	);
+  if (!sheetEl) return [];
+  return Array.from(
+    sheetEl.querySelectorAll<HTMLElement>(
+      'a[href], button, input, [tabindex]:not([tabindex="-1"])',
+    ),
+  );
 }
 
 // Escape dismisses, matching the standard modal convention — this component only exists in
@@ -42,22 +42,22 @@ function focusableElements(): HTMLElement[] {
 // Tab/Shift+Tab are trapped within the sheet's own focusable elements rather than escaping
 // to the dimmed Rest screen behind it.
 function onKeydown(e: KeyboardEvent) {
-	if (e.key === "Escape") {
-		onClose();
-		return;
-	}
-	if (e.key !== "Tab") return;
-	const items = focusableElements();
-	const first = items[0];
-	const last = items.at(-1);
-	if (!first || !last) return;
-	if (e.shiftKey && document.activeElement === first) {
-		e.preventDefault();
-		last.focus();
-	} else if (!e.shiftKey && document.activeElement === last) {
-		e.preventDefault();
-		first.focus();
-	}
+  if (e.key === "Escape") {
+    onClose();
+    return;
+  }
+  if (e.key !== "Tab") return;
+  const items = focusableElements();
+  const first = items[0];
+  const last = items.at(-1);
+  if (!first || !last) return;
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 </script>
 

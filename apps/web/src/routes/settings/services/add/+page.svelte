@@ -28,42 +28,42 @@ let lazyLoad = $state(false);
 let sites = $state<SiteData[]>([]);
 
 onMount(async () => {
-	appState.refresh();
-	const { data, error } = await api.api.sites.get();
-	if (error) {
-		console.error("Failed to load local sites", error);
-		return;
-	}
-	sites = data;
+  appState.refresh();
+  const { data, error } = await api.api.sites.get();
+  if (error) {
+    console.error("Failed to load local sites", error);
+    return;
+  }
+  sites = data;
 });
 
 async function save() {
-	const { error } = await api.api.services.post({
-		name,
-		mark,
-		hue,
-		host,
-		url,
-		healthCheckUrl,
-		source,
-		localSlug,
-		ws,
-		pin,
-		codes,
-		every,
-		target,
-		proxyHeaders,
-		// A row with no key yet is an unfinished edit, not something to persist (the API would
-		// reject it anyway).
-		inject: inject.filter((row) => row.key.trim() !== ""),
-		lazyLoad,
-	});
-	if (error) {
-		console.error("Failed to create service", error);
-		return;
-	}
-	await appState.refresh();
-	goto("/settings/services");
+  const { error } = await api.api.services.post({
+    name,
+    mark,
+    hue,
+    host,
+    url,
+    healthCheckUrl,
+    source,
+    localSlug,
+    ws,
+    pin,
+    codes,
+    every,
+    target,
+    proxyHeaders,
+    // A row with no key yet is an unfinished edit, not something to persist (the API would
+    // reject it anyway).
+    inject: inject.filter((row) => row.key.trim() !== ""),
+    lazyLoad,
+  });
+  if (error) {
+    console.error("Failed to create service", error);
+    return;
+  }
+  await appState.refresh();
+  goto("/settings/services");
 }
 </script>
 

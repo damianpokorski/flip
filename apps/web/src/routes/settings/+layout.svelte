@@ -8,23 +8,23 @@ import TabBar from "../../components/nav/TabBar.svelte";
 const { children } = $props();
 
 const TAB_ROUTES: Record<string, string> = {
-	Services: "/settings/services",
-	Workspaces: "/settings/workspaces",
-	Appearance: "/settings/appearance",
-	Shortcuts: "/settings/shortcuts",
-	Config: "/settings/config",
+  Services: "/settings/services",
+  Workspaces: "/settings/workspaces",
+  Appearance: "/settings/appearance",
+  Shortcuts: "/settings/shortcuts",
+  Config: "/settings/config",
 };
 
 const activeTab = $derived(
-	page.url.pathname.startsWith("/settings/workspaces")
-		? "Workspaces"
-		: page.url.pathname.startsWith("/settings/appearance")
-			? "Appearance"
-			: page.url.pathname.startsWith("/settings/shortcuts")
-				? "Shortcuts"
-				: page.url.pathname.startsWith("/settings/config")
-					? "Config"
-					: "Services",
+  page.url.pathname.startsWith("/settings/workspaces")
+    ? "Workspaces"
+    : page.url.pathname.startsWith("/settings/appearance")
+      ? "Appearance"
+      : page.url.pathname.startsWith("/settings/shortcuts")
+        ? "Shortcuts"
+        : page.url.pathname.startsWith("/settings/config")
+          ? "Config"
+          : "Services",
 );
 
 // The mobile entry list (/settings itself) is its own screen with a back button, not a tab
@@ -32,7 +32,7 @@ const activeTab = $derived(
 // desktop header as-is: those pages aren't in scope for a mobile redesign, per the source
 // design's own note that "each row pushes the same route desktop uses."
 const isMobileEntryList = $derived(
-	appState.isMobile && page.url.pathname === "/settings",
+  appState.isMobile && page.url.pathname === "/settings",
 );
 </script>
 

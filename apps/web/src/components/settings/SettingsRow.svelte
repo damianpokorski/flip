@@ -5,21 +5,21 @@ import { isActivationKey } from "$lib/keyboard";
 // source design) is deferred to a future pass. Built now for completeness of the ported
 // component library.
 let {
-	name,
-	sub,
-	glyph,
-	glyphHue,
-	meta,
-	touch = false,
-	onclick,
+  name,
+  sub,
+  glyph,
+  glyphHue,
+  meta,
+  touch = false,
+  onclick,
 }: {
-	name: string;
-	sub?: string;
-	glyph: string;
-	glyphHue: string;
-	meta?: string;
-	touch?: boolean;
-	onclick?: () => void;
+  name: string;
+  sub?: string;
+  glyph: string;
+  glyphHue: string;
+  meta?: string;
+  touch?: boolean;
+  onclick?: () => void;
 } = $props();
 </script>
 

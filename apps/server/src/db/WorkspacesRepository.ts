@@ -6,30 +6,30 @@ export type { NewWorkspace, Workspace, WorkspacePatch };
 // Thin wrapper over @flip/store's YAML-backed accessors — no business logic here, that
 // belongs in WorkspacesService.
 export class WorkspacesRepository {
-	findAll(): Promise<Workspace[]> {
-		return workspacesStore.findAll();
-	}
+  findAll(): Promise<Workspace[]> {
+    return workspacesStore.findAll();
+  }
 
-	findById(id: string): Promise<Workspace | undefined> {
-		return workspacesStore.findById(id);
-	}
+  findById(id: string): Promise<Workspace | undefined> {
+    return workspacesStore.findById(id);
+  }
 
-	create(data: NewWorkspace): Promise<Workspace> {
-		return workspacesStore.create(data);
-	}
+  create(data: NewWorkspace): Promise<Workspace> {
+    return workspacesStore.create(data);
+  }
 
-	update(id: string, data: WorkspacePatch): Promise<Workspace | undefined> {
-		return workspacesStore.update(id, data);
-	}
+  update(id: string, data: WorkspacePatch): Promise<Workspace | undefined> {
+    return workspacesStore.update(id, data);
+  }
 
-	reorder(orderedIds: string[]): Promise<Workspace[]> {
-		return workspacesStore.reorder(orderedIds);
-	}
+  reorder(orderedIds: string[]): Promise<Workspace[]> {
+    return workspacesStore.reorder(orderedIds);
+  }
 
-	deleteWithCascade(
-		id: string,
-		fallbackId: string,
-	): Promise<Workspace | undefined> {
-		return workspacesStore.deleteWithCascade(id, fallbackId);
-	}
+  deleteWithCascade(
+    id: string,
+    fallbackId: string,
+  ): Promise<Workspace | undefined> {
+    return workspacesStore.deleteWithCascade(id, fallbackId);
+  }
 }

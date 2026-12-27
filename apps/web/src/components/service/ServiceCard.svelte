@@ -7,19 +7,19 @@ import ServiceMark from "./ServiceMark.svelte";
 // The mobile switcher's grid item — a horizontal row card, not a reuse of ServiceTile's
 // square HUD tile (structurally different: mark-left/name-right vs mark-top/name-below).
 let {
-	name,
-	mark,
-	hue,
-	ms,
-	active = false,
-	onclick,
+  name,
+  mark,
+  hue,
+  ms,
+  active = false,
+  onclick,
 }: {
-	name: string;
-	mark: string;
-	hue: TileHue;
-	ms: number | null;
-	active?: boolean;
-	onclick?: () => void;
+  name: string;
+  mark: string;
+  hue: TileHue;
+  ms: number | null;
+  active?: boolean;
+  onclick?: () => void;
 } = $props();
 </script>
 

@@ -1,16 +1,16 @@
 <script lang="ts">
 let {
-	glyph,
-	size = "desktop",
-	tone = "quiet",
-	label,
-	onclick,
+  glyph,
+  size = "desktop",
+  tone = "quiet",
+  label,
+  onclick,
 }: {
-	glyph: string;
-	size?: "desktop" | "touch";
-	tone?: "quiet" | "accent";
-	label: string;
-	onclick?: () => void;
+  glyph: string;
+  size?: "desktop" | "touch";
+  tone?: "quiet" | "accent";
+  label: string;
+  onclick?: () => void;
 } = $props();
 </script>
 

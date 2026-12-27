@@ -32,69 +32,69 @@ let lazyLoad = $state(false);
 let sites = $state<SiteData[]>([]);
 
 onMount(async () => {
-	const [, sitesResult] = await Promise.all([
-		appState.refresh(),
-		api.api.sites.get(),
-	]);
-	if (sitesResult.error) {
-		console.error("Failed to load local sites", sitesResult.error);
-	} else {
-		sites = sitesResult.data;
-	}
-	const service = appState.services.find((s) => s.id === id);
-	if (!service) {
-		goto("/settings/services");
-		return;
-	}
-	url = service.url;
-	name = service.name;
-	mark = service.mark;
-	// The API always resolves `hue` to a concrete colour — `hueAuto` is what tells us whether
-	// that colour was picked or derived, so the form can seed the Auto toggle correctly.
-	hue = service.hueAuto ? null : service.hue;
-	host = service.host;
-	healthCheckUrl = service.healthCheckUrl;
-	source = service.source;
-	localSlug = service.localSlug;
-	ws = service.ws;
-	pin = service.pin;
-	codes = service.codes;
-	every = service.every;
-	target = service.target;
-	proxyHeaders = service.proxyHeaders;
-	// Copied so edits stay local to the form until save instead of mutating appState.
-	inject = service.inject.map((row) => ({ ...row }));
-	lazyLoad = service.lazyLoad;
-	loaded = true;
+  const [, sitesResult] = await Promise.all([
+    appState.refresh(),
+    api.api.sites.get(),
+  ]);
+  if (sitesResult.error) {
+    console.error("Failed to load local sites", sitesResult.error);
+  } else {
+    sites = sitesResult.data;
+  }
+  const service = appState.services.find((s) => s.id === id);
+  if (!service) {
+    goto("/settings/services");
+    return;
+  }
+  url = service.url;
+  name = service.name;
+  mark = service.mark;
+  // The API always resolves `hue` to a concrete colour — `hueAuto` is what tells us whether
+  // that colour was picked or derived, so the form can seed the Auto toggle correctly.
+  hue = service.hueAuto ? null : service.hue;
+  host = service.host;
+  healthCheckUrl = service.healthCheckUrl;
+  source = service.source;
+  localSlug = service.localSlug;
+  ws = service.ws;
+  pin = service.pin;
+  codes = service.codes;
+  every = service.every;
+  target = service.target;
+  proxyHeaders = service.proxyHeaders;
+  // Copied so edits stay local to the form until save instead of mutating appState.
+  inject = service.inject.map((row) => ({ ...row }));
+  lazyLoad = service.lazyLoad;
+  loaded = true;
 });
 
 async function save() {
-	const { error } = await api.api.services({ id }).put({
-		name,
-		mark,
-		hue,
-		host,
-		url,
-		healthCheckUrl,
-		source,
-		localSlug,
-		ws,
-		pin,
-		codes,
-		every,
-		target,
-		proxyHeaders,
-		// A row with no key yet is an unfinished edit, not something to persist (the API would
-		// reject it anyway).
-		inject: inject.filter((row) => row.key.trim() !== ""),
-		lazyLoad,
-	});
-	if (error) {
-		console.error("Failed to update service", error);
-		return;
-	}
-	await appState.refresh();
-	goto("/settings/services");
+  const { error } = await api.api.services({ id }).put({
+    name,
+    mark,
+    hue,
+    host,
+    url,
+    healthCheckUrl,
+    source,
+    localSlug,
+    ws,
+    pin,
+    codes,
+    every,
+    target,
+    proxyHeaders,
+    // A row with no key yet is an unfinished edit, not something to persist (the API would
+    // reject it anyway).
+    inject: inject.filter((row) => row.key.trim() !== ""),
+    lazyLoad,
+  });
+  if (error) {
+    console.error("Failed to update service", error);
+    return;
+  }
+  await appState.refresh();
+  goto("/settings/services");
 }
 </script>
 

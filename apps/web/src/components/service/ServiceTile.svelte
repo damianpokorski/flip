@@ -5,21 +5,21 @@ import { isActivationKey } from "$lib/keyboard";
 import Latency from "../status/Latency.svelte";
 
 let {
-	name,
-	mark,
-	hue,
-	ms,
-	shortcut,
-	active = false,
-	onclick,
+  name,
+  mark,
+  hue,
+  ms,
+  shortcut,
+  active = false,
+  onclick,
 }: {
-	name: string;
-	mark: string;
-	hue: TileHue;
-	ms: number | null;
-	shortcut?: string;
-	active?: boolean;
-	onclick?: () => void;
+  name: string;
+  mark: string;
+  hue: TileHue;
+  ms: number | null;
+  shortcut?: string;
+  active?: boolean;
+  onclick?: () => void;
 } = $props();
 </script>
 

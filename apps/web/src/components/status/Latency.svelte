@@ -3,30 +3,30 @@ import { bucketFor } from "@flip/store/health-bucket";
 import StatusDot from "./StatusDot.svelte";
 
 let {
-	ms,
-	withDot = false,
-	size = "xs",
-	align,
-	width,
+  ms,
+  withDot = false,
+  size = "xs",
+  align,
+  width,
 }: {
-	ms: number | null;
-	withDot?: boolean;
-	size?: "sm" | "xs" | "2xs";
-	align?: "right";
-	width?: number;
+  ms: number | null;
+  withDot?: boolean;
+  size?: "sm" | "xs" | "2xs";
+  align?: "right";
+  width?: number;
 } = $props();
 
 const BUCKET_VAR = {
-	fast: "var(--health-fast)",
-	ok: "var(--health-ok)",
-	slow: "var(--health-slow)",
-	down: "var(--health-down)",
+  fast: "var(--health-fast)",
+  ok: "var(--health-ok)",
+  slow: "var(--health-slow)",
+  down: "var(--health-down)",
 } as const;
 
 const FONT_SIZE_VAR = {
-	sm: "var(--t-mono-sm)",
-	xs: "var(--t-mono-xs)",
-	"2xs": "var(--t-mono-2xs)",
+  sm: "var(--t-mono-sm)",
+  xs: "var(--t-mono-xs)",
+  "2xs": "var(--t-mono-2xs)",
 } as const;
 </script>
 

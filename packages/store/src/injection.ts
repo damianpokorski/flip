@@ -10,11 +10,11 @@ import type { Injection } from "./schemas/service";
 // cookie and localStorage are written by the /__flip/seed page on the proxied origin itself,
 // on every frame load — the only way to reach origin-scoped storage that a label rotation wipes.
 export const INJECTION_KINDS = [
-	"requestHeader",
-	"responseHeader",
-	"cookie",
-	"query",
-	"localStorage",
+  "requestHeader",
+  "responseHeader",
+  "cookie",
+  "query",
+  "localStorage",
 ] as const;
 export type InjectionKind = (typeof INJECTION_KINDS)[number];
 
@@ -22,26 +22,26 @@ export type InjectionKind = (typeof INJECTION_KINDS)[number];
 // directive or a URL tweak — shared so the Caddyfile builder and the iframe src agree on when
 // the /__flip/seed route exists.
 export const SEED_INJECTION_KINDS: readonly InjectionKind[] = [
-	"cookie",
-	"localStorage",
+  "cookie",
+  "localStorage",
 ];
 
 export interface InjectPreset {
-	id: string;
-	label: string;
-	rows: Injection[];
+  id: string;
+  label: string;
+  rows: Injection[];
 }
 
 // Built-in shortcuts for the service form's injection list — picking one just appends its rows,
 // so nothing preset-specific exists anywhere past the form.
 export const INJECT_PRESETS: readonly InjectPreset[] = [
-	{
-		id: "ha-hide-sidebar",
-		label: "Home Assistant: hide sidebar",
-		// Home Assistant stores its frontend prefs JSON-encoded in localStorage, so the value
-		// carries its own quotes.
-		rows: [
-			{ kind: "localStorage", key: "dockedSidebar", value: '"always_hidden"' },
-		],
-	},
+  {
+    id: "ha-hide-sidebar",
+    label: "Home Assistant: hide sidebar",
+    // Home Assistant stores its frontend prefs JSON-encoded in localStorage, so the value
+    // carries its own quotes.
+    rows: [
+      { kind: "localStorage", key: "dockedSidebar", value: '"always_hidden"' },
+    ],
+  },
 ];

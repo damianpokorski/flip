@@ -7,19 +7,19 @@ import { appState } from "$lib/app-state.svelte";
 // package's node:fs-touching main index into the browser bundle — same reasoning as
 // ServiceForm.svelte's own local TILE_HUES list.
 const THEME_OPTIONS: { id: Theme; name: string; kind: "dark" | "light" }[] = [
-	{ id: "catppuccin-mocha", name: "Catppuccin Mocha", kind: "dark" },
-	{ id: "rose-pine", name: "Rosé Pine", kind: "dark" },
-	{ id: "rose-pine-dawn", name: "Rosé Pine Dawn", kind: "light" },
-	{ id: "tokyo-night", name: "Tokyo Night", kind: "dark" },
-	{ id: "tokyo-night-light", name: "Tokyo Night Light", kind: "light" },
-	{ id: "kanagawa", name: "Kanagawa", kind: "dark" },
-	{ id: "kanagawa-lotus", name: "Kanagawa Lotus", kind: "light" },
-	{ id: "nord", name: "Nord", kind: "dark" },
-	{ id: "dracula", name: "Dracula", kind: "dark" },
+  { id: "catppuccin-mocha", name: "Catppuccin Mocha", kind: "dark" },
+  { id: "rose-pine", name: "Rosé Pine", kind: "dark" },
+  { id: "rose-pine-dawn", name: "Rosé Pine Dawn", kind: "light" },
+  { id: "tokyo-night", name: "Tokyo Night", kind: "dark" },
+  { id: "tokyo-night-light", name: "Tokyo Night Light", kind: "light" },
+  { id: "kanagawa", name: "Kanagawa", kind: "dark" },
+  { id: "kanagawa-lotus", name: "Kanagawa Lotus", kind: "light" },
+  { id: "nord", name: "Nord", kind: "dark" },
+  { id: "dracula", name: "Dracula", kind: "dark" },
 ];
 
 onMount(() => {
-	appState.refresh();
+  appState.refresh();
 });
 </script>
 

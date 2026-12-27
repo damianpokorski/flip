@@ -4,10 +4,10 @@ import { bucketFor } from "@flip/store/health-bucket";
 let { ms, size = 5 }: { ms: number | null; size?: number } = $props();
 
 const BUCKET_VAR = {
-	fast: "var(--health-fast)",
-	ok: "var(--health-ok)",
-	slow: "var(--health-slow)",
-	down: "var(--health-down)",
+  fast: "var(--health-fast)",
+  ok: "var(--health-ok)",
+  slow: "var(--health-slow)",
+  down: "var(--health-down)",
 } as const;
 </script>
 

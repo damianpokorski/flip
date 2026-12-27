@@ -3,25 +3,25 @@ import type { TileHue } from "@flip/store";
 import { hueVar } from "$lib/hue";
 
 let {
-	text,
-	hue,
-	size = "sm",
-	inset = false,
+  text,
+  hue,
+  size = "sm",
+  inset = false,
 }: {
-	text: string;
-	// null renders the "auto" gradient treatment instead of a resolved colour — used only by
-	// ServiceForm's own preview while a service's colour is unset; every other caller always
-	// has a concrete hue, since the API resolves "auto" to one before it reaches the wire.
-	hue: TileHue | null;
-	size?: "lg" | "md" | "sm" | "xs";
-	inset?: boolean;
+  text: string;
+  // null renders the "auto" gradient treatment instead of a resolved colour — used only by
+  // ServiceForm's own preview while a service's colour is unset; every other caller always
+  // has a concrete hue, since the API resolves "auto" to one before it reaches the wire.
+  hue: TileHue | null;
+  size?: "lg" | "md" | "sm" | "xs";
+  inset?: boolean;
 } = $props();
 
 const SIZE_VAR = {
-	lg: { box: "var(--size-tile-lg)", radius: "var(--r-row)", font: "10px" },
-	md: { box: "var(--size-tile-md)", radius: "var(--r-xs)", font: "8px" },
-	sm: { box: "var(--size-tile-sm)", radius: "var(--r-xs)", font: "7.5px" },
-	xs: { box: "var(--size-tile-xs)", radius: "4px", font: "6.5px" },
+  lg: { box: "var(--size-tile-lg)", radius: "var(--r-row)", font: "10px" },
+  md: { box: "var(--size-tile-md)", radius: "var(--r-xs)", font: "8px" },
+  sm: { box: "var(--size-tile-sm)", radius: "var(--r-xs)", font: "7.5px" },
+  xs: { box: "var(--size-tile-xs)", radius: "4px", font: "6.5px" },
 } as const;
 </script>
 

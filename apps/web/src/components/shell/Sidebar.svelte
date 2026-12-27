@@ -4,7 +4,7 @@ import KeyCap from "../core/KeyCap.svelte";
 import ServiceRow from "../service/ServiceRow.svelte";
 
 const workspace = $derived(
-	appState.workspaces.find((w) => w.id === appState.activeWs),
+  appState.workspaces.find((w) => w.id === appState.activeWs),
 );
 const services = $derived(appState.servicesInActiveWorkspace);
 </script>

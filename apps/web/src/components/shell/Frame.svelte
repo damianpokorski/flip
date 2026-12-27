@@ -16,7 +16,7 @@ const active = $derived(appState.activeService);
 // workspaces via the Spine must never unmount/reload another workspace's iframe, which is
 // the actual point of the product. Only `target: "external"` services never get an iframe.
 const embeddedServices = $derived(
-	appState.visibleServices.filter((service) => service.target === "frame"),
+  appState.visibleServices.filter((service) => service.target === "frame"),
 );
 
 const iframeEls: Record<string, HTMLIFrameElement> = {};
@@ -25,12 +25,12 @@ const iframeEls: Record<string, HTMLIFrameElement> = {};
 // object property isn't a reactive target Svelte can verify, which triggers a
 // binding_property_non_reactive warning even though the assignment itself works fine.
 function registerFrame(node: HTMLIFrameElement, id: string) {
-	iframeEls[id] = node;
-	return {
-		destroy() {
-			delete iframeEls[id];
-		},
-	};
+  iframeEls[id] = node;
+  return {
+    destroy() {
+      delete iframeEls[id];
+    },
+  };
 }
 
 // Falls back to the raw URL whenever the proxy isn't actually configured server-side, even
@@ -49,47 +49,47 @@ function registerFrame(node: HTMLIFrameElement, id: string) {
 // sends the frame through the proxied origin's /__flip/seed page first, which writes them on
 // that origin and then redirects to the real start path (see the server's renderSeedPage).
 function frameSrc(service: ServiceData): string {
-	if (service.proxyHeaders && service.proxyHost && appState.proxyDomain) {
-		const base = `http://${service.proxyHost}.${appState.proxyDomain}:${appState.proxyPort}`;
-		let start = "/";
-		try {
-			const url = new URL(service.url);
-			for (const row of service.inject) {
-				if (row.kind === "query") url.searchParams.set(row.key, row.value);
-			}
-			start = `${url.pathname}${url.search}`;
-		} catch {
-			// keep "/"
-		}
-		const needsSeed = service.inject.some((row) =>
-			SEED_INJECTION_KINDS.includes(row.kind),
-		);
-		return needsSeed
-			? `${base}/__flip/seed?next=${encodeURIComponent(start)}`
-			: `${base}${start}`;
-	}
-	return service.url;
+  if (service.proxyHeaders && service.proxyHost && appState.proxyDomain) {
+    const base = `http://${service.proxyHost}.${appState.proxyDomain}:${appState.proxyPort}`;
+    let start = "/";
+    try {
+      const url = new URL(service.url);
+      for (const row of service.inject) {
+        if (row.kind === "query") url.searchParams.set(row.key, row.value);
+      }
+      start = `${url.pathname}${url.search}`;
+    } catch {
+      // keep "/"
+    }
+    const needsSeed = service.inject.some((row) =>
+      SEED_INJECTION_KINDS.includes(row.kind),
+    );
+    return needsSeed
+      ? `${base}/__flip/seed?next=${encodeURIComponent(start)}`
+      : `${base}${start}`;
+  }
+  return service.url;
 }
 
 // Exported (plain function, not a prop) so MobileTopBar's own reload/open-external buttons
 // can drive the same iframe stack via `bind:this` instead of duplicating this logic.
 export function reload() {
-	const service = active;
-	if (!service) return;
-	const el = iframeEls[service.id];
-	if (!el) return;
-	// Cross-origin iframes block `.contentWindow.location.reload()` — resetting `src`
-	// (via a detour through about:blank, since re-assigning the same URL is a no-op in
-	// most browsers) works regardless of origin.
-	const src = el.src;
-	el.src = "about:blank";
-	requestAnimationFrame(() => {
-		el.src = src;
-	});
+  const service = active;
+  if (!service) return;
+  const el = iframeEls[service.id];
+  if (!el) return;
+  // Cross-origin iframes block `.contentWindow.location.reload()` — resetting `src`
+  // (via a detour through about:blank, since re-assigning the same URL is a no-op in
+  // most browsers) works regardless of origin.
+  const src = el.src;
+  el.src = "about:blank";
+  requestAnimationFrame(() => {
+    el.src = src;
+  });
 }
 
 export function openExternally() {
-	if (active) window.open(active.url, "_blank", "noopener,noreferrer");
+  if (active) window.open(active.url, "_blank", "noopener,noreferrer");
 }
 </script>
 

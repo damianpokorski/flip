@@ -11,45 +11,45 @@ const serverDir = `${webDir}../server`;
 const SHOWCASE_DATA_DIR = `${webDir}e2e/showcase/.showcase-data`;
 
 const serverCommand = [
-	`rm -rf ${SHOWCASE_DATA_DIR}`,
-	"bun run ../bootstrap/src/index.ts",
-	"bun run --hot src/index.ts",
+  `rm -rf ${SHOWCASE_DATA_DIR}`,
+  "bun run ../bootstrap/src/index.ts",
+  "bun run --hot src/index.ts",
 ].join(" && ");
 
 export default defineConfig({
-	testDir: "./e2e/showcase",
-	workers: 1,
-	fullyParallel: false,
-	retries: 0,
-	reporter: "list",
-	use: {
-		// Through Caddy, matching playwright.config.ts's reasoning — same dev-mode path split.
-		baseURL: "http://localhost:8080",
-	},
-	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-	webServer: [
-		{
-			command: serverCommand,
-			cwd: serverDir,
-			url: "http://localhost:8080/api/health",
-			reuseExistingServer: false,
-			env: {
-				DATA_DIR: SHOWCASE_DATA_DIR,
-				// Makes the service form offer the header-stripping proxy toggle (it is hidden
-				// without a PROXY_DOMAIN), so the docs can show it. No service actually enables
-				// it, so nothing is routed through the proxy during the run.
-				PROXY_DOMAIN: "flip.home.lan",
-			},
-			stdout: "pipe",
-			stderr: "pipe",
-		},
-		{
-			command: "bun run dev",
-			cwd: webDir,
-			url: "http://localhost:5173",
-			reuseExistingServer: false,
-			stdout: "pipe",
-			stderr: "pipe",
-		},
-	],
+  testDir: "./e2e/showcase",
+  workers: 1,
+  fullyParallel: false,
+  retries: 0,
+  reporter: "list",
+  use: {
+    // Through Caddy, matching playwright.config.ts's reasoning — same dev-mode path split.
+    baseURL: "http://localhost:8080",
+  },
+  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  webServer: [
+    {
+      command: serverCommand,
+      cwd: serverDir,
+      url: "http://localhost:8080/api/health",
+      reuseExistingServer: false,
+      env: {
+        DATA_DIR: SHOWCASE_DATA_DIR,
+        // Makes the service form offer the header-stripping proxy toggle (it is hidden
+        // without a PROXY_DOMAIN), so the docs can show it. No service actually enables
+        // it, so nothing is routed through the proxy during the run.
+        PROXY_DOMAIN: "flip.home.lan",
+      },
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+    {
+      command: "bun run dev",
+      cwd: webDir,
+      url: "http://localhost:5173",
+      reuseExistingServer: false,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  ],
 });
