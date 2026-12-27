@@ -12,8 +12,8 @@ updates:
       # minor/patch → auto-merged by .github/workflows/dependabot-auto-merge.yml
       actions-minor-patch:
         update-types: ["minor", "patch"]
-      # majors → one PR to eyeball. The docker/* actions only run in release.yml,
-      # so CI on the PR doesn't actually exercise them.
+      # majors → one PR to eyeball. The docker/* actions only run in ci.yml's
+      # release/docker jobs, so CI on the PR doesn't actually exercise them.
       actions-major:
         update-types: ["major"]
 

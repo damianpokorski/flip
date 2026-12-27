@@ -6,15 +6,67 @@ Conventions for working on this repo, for both human contributors and Claude Cod
 
 Claude Code must never run `git commit`, `git push`, or any `gh` (GitHub CLI) command that changes remote or repo state (creating/merging/closing PRs or issues, tags, releases, branch push/delete, etc.) in this repo — no exceptions, and this stands even if a future request explicitly asks for it ("just commit this", "push it up", "open a PR"). Always stop once changes are staged (or a PR description/commit message is drafted) and hand off to the user to review and run those commands themselves. Read-only git/`gh` commands (`status`, `diff`, `log`, `show`, `gh pr view`, etc.) are fine.
 
+## SDLC
+
+This repo follows the shared SDLC practices. **`.claude/sdlc.md` is the project
+profile** — the gate command, board coordinates, where settled decisions live,
+device targets and commit authority. Read it before running commands or starting
+work on a card.
+
+The practices themselves are the `sdlc-*` plugins: how a card gets scoped and
+built, how commits are prepared, how the board works, how a visual surface gets
+reviewed. **Don't restate them here** — this file holds what is specific to this
+repo, and wins on conflict.
+
+### Where this repo deviates
+
+Each line is a deliberate exception to a shared practice. Anything not listed
+here follows the shared default.
+
+- **Commit authority is `read-only`, not `ask-per-item`** — the shared default
+  permits per-item commits; this repo permits none. See "Claude Code: no
+  git/GitHub write actions, ever" above, which is the policy and the reason.
+- **`indentStyle: tab`** — the shared default is `space`, width 2. Stated below
+  under "Codebase conventions" as a convention, never as a decision with a
+  reason. *No entry yet.*
+- **`indentWidth`, `lineWidth`, `semicolons` and `trailingCommas` left
+  implicit** — the shared default sets all four explicitly (2, 100, `asNeeded`,
+  `all`) so a Biome upgrade can't reformat the repo in one commit.
+  `biome.json` sets only `indentStyle` and `quoteStyle`. *No entry yet.*
+- **No `In progress` column** — the shared practice allows this; at solo scale
+  in-flight work is a session todo list. Recorded in "Issue tracking" above, and
+  the profile agrees.
+- **Coverage is reported, not gated** — the shared default gates at 80% per
+  workspace. Recorded in "Unit testing" below: "No coverage thresholds are
+  enforced — reporting only."
+- **No decision log and no `docs/` directory** — settled decisions live in
+  "Known, deliberate gaps" below instead, which the shared `decision-log` skill
+  accepts as the one deliberate exception. The choice itself was never written
+  down. *No entry yet.*
+- **The release job lives in `ci.yml`, not a separate `release.yml`** — one
+  workflow with a visible `ci -> release -> docker` graph. The reason is
+  recorded, but only as the header comment at the top of `ci.yml`.
+- **Accessibility AA is asserted, not enforced** — no `axe` anywhere in the repo
+  and no contrast tests over the nine palettes. Keyboard and ARIA behaviour is
+  covered by e2e specs; colour is not. *No entry yet.*
+- **No PR template.** *No entry yet.*
+
+Nothing else. A deviation that is not on this list is drift, not a choice.
+
+**The five marked *no entry yet* were never decided out loud** — they are real
+choices that exist only as the absence of a file or a setting. Each needs a line
+in "Known, deliberate gaps" (or a real decision log, if one is ever started) or
+a reversal; until then this list is the only record.
+
 ## Issue tracking: GitHub Projects, not `TODO.md`
 
 The backlog lives on a GitHub Projects board — "@damianpokorski's Flip Kanban", project `#2` under the `damianpokorski` user account, private. **There is no `TODO.md` any more**: the gap-review backlog that used to live there was migrated onto the board card-for-card — open *and* already-done items — and the file was deleted. Don't recreate it, and don't park follow-up work in a markdown checklist elsewhere in the repo either — review findings, deferred cleanups and feature ideas all become cards.
 
-**Claude Code reaches the board through the `github-projects` MCP server** (GitHub's hosted Projects toolset, authenticated with a `GH_PROJECTS_TOKEN` PAT carrying the `project` scope). Writing to the board is allowed: the git/`gh` prohibition above covers repo state — commits, pushes, PRs, **issues**, tags, releases — and still stands in full, board access or not.
+**Claude Code reaches the board through the `github-projects` MCP server** (GitHub's hosted Projects toolset, authenticated with a `GH_PROJECTS_TOKEN` PAT carrying the `project` scope). Writing to the board is allowed: the git/`gh` prohibition above covers repo state — commits, pushes, PRs, **issues**, tags, releases — and still stands in full, board access or not. The card-level mechanics — creating a draft card, moving one between columns, editing a title or body, and which of a card's two node ids each call wants — live in the shared `project-board` skill; the bullets below are the policy-level summary, not the recipe.
 
 Hints from the migration, worth keeping:
 
-- **Columns** are the `Status` single-select: `Backlog` (deferred/visibility-only), `Backlog - Features` (new capability), `Backlog - Improvements` (fix or hardening of something that already exists), `Done`. There's deliberately no "In progress" column — at solo scale, in-flight work is a session todo list (see the `build-feature` skill), not a board state. Resolve option IDs via `list_project_fields` instead of hardcoding them — they change whenever a column is renamed.
+- **Columns** are the `Status` single-select: `Backlog` (deferred/visibility-only), `Backlog - Features` (new capability), `Backlog - Improvements` (fix or hardening of something that already exists), `Done`. There's deliberately no "In progress" column — at solo scale, in-flight work is a session todo list (see the shared `feature-work` skill), not a board state. Resolve option IDs via `list_project_fields` instead of hardcoding them — they change whenever a column is renamed.
 - **Cards are draft issues, not repo issues**, deliberately — most are notes rather than work anyone has committed to. Issues are disabled outright on `damianpokorski/flip` (`has_issues: false`) and the repo is public, so anything opened there would be world-readable; GitHub has no per-issue privacy, which is exactly why the backlog sits on a private board instead. Don't propose converting cards into issues or re-enabling the issue tracker. Keep the board private as well: card bodies carry candid internal notes.
 - **Work flows card → branch → commit → PR, with no issue in between.** Draft cards have no number, so `Fixes #12`-style auto-linking isn't available — reference a card by its title in the commit body when a trail is wanted, and move its `Status` by hand once the work lands. Attaching the PR itself to the board (`add_project_item` with `item_type: pull_request`) is what unlocks Projects' built-in "PR merged → Done" workflow; that automation cannot act on drafts.
 - **`projects_write`'s `add_project_item` cannot create a card** — it only attaches an existing issue or PR. Creating a draft card needs the GraphQL `addProjectV2DraftIssue` mutation against `api.github.com/graphql`; retitling one needs `updateProjectV2DraftIssue`. (`update_project_item` with `{"name": "Title"}` does work for a one-off retitle.)
@@ -25,7 +77,7 @@ Hints from the migration, worth keeping:
 
 ## Architecture overview
 
-Bun workspaces monorepo: a SvelteKit static SPA (`apps/web`) talks to a Bun-native Elysia API (`apps/server`), backed by human-editable YAML files under `DATA_DIR` (`packages/store`, using the `yaml` package's `Document` API to preserve comments/formatting on writes). A docs site (`apps/docs`, Astro Starlight) builds the markdown in the repo-root `.articles/` directory and deploys to GitHub Pages via `.github/workflows/docs.yml`; it is not part of the Docker image, and its scripts are deliberately named `docs:dev`/`docs:build`/`docs:preview` (not `dev`/`build`) so `vp run -r dev`/`build` and the Dockerfile's `bun run build` never pick it up. A separate runtime app (`apps/bootstrap`) ensures `DATA_DIR` and its default YAML files exist on container startup. Shared env-var validation and TypeScript config live in `packages/env` and `packages/config`. The task runner across all of this is `vp` (vite-plus) — root `package.json` scripts like `dev`, `build`, `check-types`, `lint` all delegate to it, usually filtered per workspace (`vp run --filter <name> <script>`). A service's `source` can be `"external"` (a URL) or `"local"` (a folder served from `DATA_DIR/sites/<localSlug>` via a dedicated `SitesService`/`SitesRepository`, mounted at `/api/sites` — `apps/server/src/controllers/sites.ts`), letting a service point at a locally-hosted static site instead of a remote URL.
+Bun workspaces monorepo: a SvelteKit static SPA (`apps/web`) talks to a Bun-native Elysia API (`apps/server`), backed by human-editable YAML files under `DATA_DIR` (`packages/store`, using the `yaml` package's `Document` API to preserve comments/formatting on writes). A docs site (`apps/docs`, Astro Starlight) builds the markdown in the repo-root `.articles/` directory and deploys to GitHub Pages via the `docs-build`/`docs-deploy` jobs in `.github/workflows/ci.yml` (path-filtered by its `changes` job — there is no separate `docs.yml`); it is not part of the Docker image, and its scripts are deliberately named `docs:dev`/`docs:build`/`docs:preview` (not `dev`/`build`) so `vp run -r dev`/`build` and the Dockerfile's `bun run build` never pick it up. A separate runtime app (`apps/bootstrap`) ensures `DATA_DIR` and its default YAML files exist on container startup. Shared env-var validation and TypeScript config live in `packages/env` and `packages/config`. The task runner across all of this is `vp` (vite-plus) — root `package.json` scripts like `dev`, `build`, `check-types`, `lint` all delegate to it, usually filtered per workspace (`vp run --filter <name> <script>`). A service's `source` can be `"external"` (a URL) or `"local"` (a folder served from `DATA_DIR/sites/<localSlug>` via a dedicated `SitesService`/`SitesRepository`, mounted at `/api/sites` — `apps/server/src/controllers/sites.ts`), letting a service point at a locally-hosted static site instead of a remote URL.
 
 ## Design system
 
@@ -129,7 +181,7 @@ Commits must follow [Conventional Commits](https://www.conventionalcommits.org/)
   - `.vite-hooks/pre-commit` runs `vp staged` (staged-file lint/format checks, per the `staged` block in `vite.config.ts`).
   - `.vite-hooks/commit-msg` runs `bunx commitlint --edit "$1"` against `commitlint.config.js` (`@commitlint/config-conventional`).
   - Both scripts are project-owned and committed; the generated dispatcher internals under `.vite-hooks/_` are gitignored and regenerated by `vp hooks enable`.
-- **Versioning is fully automated by [semantic-release](https://semantic-release.gitbook.io/)** (`.releaserc.json`), triggered by `.github/workflows/release.yml` once `.github/workflows/ci.yml` passes on `main`. It computes the next version from commits since the last release, tags the commit, and publishes a GitHub Release with generated notes — then a second job builds the Dockerfile and pushes `ghcr.io/damianpokorski/flip:<version>` + `:latest`.
+- **Versioning is fully automated by [semantic-release](https://semantic-release.gitbook.io/)** (`.releaserc.json`), run by the `release` job **inside `.github/workflows/ci.yml`** once that file's `ci` job passes on `main` (there is no `release.yml` — `ci.yml` deliberately merged what used to be three workflows into one). It computes the next version from commits since the last release, tags the commit, and publishes a GitHub Release with generated notes — then a second job builds the Dockerfile and pushes `ghcr.io/damianpokorski/flip:<version>` + `:latest`.
 - **`package.json` version fields are intentionally never bumped or published to npm** — this is a self-hosted app deployed as a Docker image, not an npm package. Version lives only as the git tag / GitHub Release / Docker tag. `@semantic-release/npm` is deliberately not in the plugin list.
 - **There is no committed `CHANGELOG.md`** — release notes live only on the GitHub Releases page, published via `@semantic-release/github` (a GitHub API call, not a git push). This is deliberate, not an oversight: `main` has a GitHub ruleset requiring both a pull request and signed commits, and `@semantic-release/git` (which would commit a changelog file back to `main`) does a plain unsigned direct push that trips both rules. Rather than weaken that ruleset, the release pipeline simply never pushes anything to `main` — the only ref it pushes is the version tag, which isn't covered by the ruleset. If a future need genuinely requires committing back to `main` (e.g. re-adding a changelog file), the preferred fix is a narrow "GitHub Actions" bypass entry scoped to just the direct-push/PR-required rule — not disabling "require signed commits", which should stay fully enforced for human contributors.
 - Run `bun run release:dry` locally to sanity-check `.releaserc.json` and see how the current commit history would be classified, without publishing anything.

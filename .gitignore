@@ -65,3 +65,6 @@ temp
 
 # Astro (apps/docs) generated types/cache
 .astro
+
+# Claude Code: per-machine overrides (marketplace paths, extra permissions)
+.claude/settings.local.json
