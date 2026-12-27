@@ -29,8 +29,9 @@ Verified 2026-12-27.
 
 - **Check (the gate):** `bun run check-types && bun run lint && bun run test`.
   Verified 2026-12-27: types clean across 4 workspaces (svelte-check: 921 files,
-  0 errors, 0 warnings), lint clean over 180 files, **308 tests pass, 0 fail**
-  across 32 files (101 in `packages/store`, 207 in `apps/server`).
+  0 errors, 0 warnings), lint clean over 181 files, **333 tests pass, 0 fail**
+  across 33 files (103 in `packages/store`, 230 in `apps/server`). `bun run test`
+  also enforces the coverage gate — see **Coverage gate** under CI/CD.
   **`bun run check` is not the gate** — it is `biome check --write .` and
   rewrites the tree. Use `bun run lint` (`biome ci .`) when checking.
 - **Types:** `bun run check-types` (`vp run -r check-types`)
@@ -78,8 +79,9 @@ Verified 2026-12-27.
 - **Release automation:** semantic-release via `.releaserc.json`, run by a
   `release` job **inside `.github/workflows/ci.yml`** (line 147), gated on the
   `ci` job succeeding on a push to `main`; a `docker` job then builds and pushes
-  `ghcr.io/damianpokorski/flip`. **There is no `release.yml`** — CLAUDE.md,
-  `mise.toml` and `.github/dependabot.yml` all name one that does not exist.
+  `ghcr.io/damianpokorski/flip`. **There is no `release.yml`** — nothing in the repo
+  names one any more; CLAUDE.md, `mise.toml` and `.github/dependabot.yml` each did
+  until 2026-12-27. See **D-5**.
 - **Commit scopes in use:** no enum — read the history rather than inventing
   one. What 52 commits actually used: web, ci, server, lint, deps, style,
   security, proxy, perf, config, workspaces, tooling, static, stability, sites,
@@ -93,11 +95,16 @@ Verified 2026-12-27.
   `release`, `docker`, `changes`, `docs-build`, `docs-deploy`; its header
   comment says it merged what used to be three workflows. There is no
   `release.yml` and no `docs.yml`.
-- **Coverage gate:** waived — reporting only; see the deviation list in
-  CLAUDE.md.
-- **Coverage reporting:** `bun run test:coverage`. `apps/server/bunfig.toml`
-  sets `coverageReporter = ["text", "lcov"]`; `packages/store` exposes the same
-  script but has no `bunfig.toml`, so it emits text only.
+- **Coverage gate:** **90% lines per workspace, binding.** Both `apps/server` and
+  `packages/store` set `coverageThreshold = { lines = 0.90, functions = 0.0 }` and run
+  `--coverage` in their own `test` script, so `bun run test` — the gate — enforces it.
+  Verified 2026-12-27: 333 tests pass with the threshold live (lowest per-file line
+  coverage 96.63% in `packages/store`, 97.22% in `apps/server`). `functions` is
+  reported but ungated for a measured bun:test reason, recorded in **D-6**.
+- **Coverage reporting:** `bun run test:coverage`, though `bun run test` now reports
+  too. Both `apps/server/bunfig.toml` and `packages/store/bunfig.toml` set
+  `coverageReporter = ["text", "lcov"]` and a `coveragePathIgnorePatterns` excluding
+  the other workspace's files, which are imported but gated where they live.
 - **Dependabot:** `github-actions` (weekly, 7-day cooldown) and `bun` (weekly,
   5-day cooldown, 3 PR limit), minor/patch grouped separately from majors, with
   `vite` and `vite-plus` ignored because of the `overrides` alias.
@@ -106,7 +113,7 @@ Verified 2026-12-27.
   apply. Semgrep is a real candidate: a LAN-reachable Elysia API, an embedded
   Caddy proxy whose Caddyfile is generated from config values, and per-service
   header/cookie/query injection.
-- **PR template:** none
+- **PR template:** `.github/pull_request_template.md`
 - **Deploys on:** two, both from `ci.yml` on a push to `main` — the docs site to
   GitHub Pages via `docs-build`/`docs-deploy` (path-filtered by the `changes`
   job), and the container image to `ghcr.io` via `docker`, only after `release`
@@ -163,13 +170,13 @@ Verified 2026-12-27.
 
 ## Decision log
 
-- **Path:** none — there is no `docs/` directory in this repo
-- **ID format:** none — there are no decision IDs to cite, so do not invent one
-- **Amendments:** n/a
-- **Also settled in:** CLAUDE.md's "Known, deliberate gaps" section, under
-  "Codebase conventions". That is the only record of a settled decision in this
-  repo, and the shared `decision-log` skill treats it as the one deliberate
-  exception.
+- **Path:** `docs/decisions.md`
+- **ID format:** `D-N`
+- **Amendments:** keep the ID, rewrite the text, add a dated line to the
+  `Amendments` section at the bottom
+- **Also settled in:** CLAUDE.md states the rules; the log holds why and what
+  they cost. Created 2026-12-27 — before that, positions lived inline in
+  CLAUDE.md with no IDs to cite.
 
 ## Board
 

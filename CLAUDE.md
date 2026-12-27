@@ -20,43 +20,22 @@ repo, and wins on conflict.
 
 ### Where this repo deviates
 
-Each line is a deliberate exception to a shared practice. Anything not listed
-here follows the shared default.
+Each line is a deliberate, recorded exception to a shared practice. Anything not
+listed here follows the shared default.
 
-- **Commit authority is `read-only`, not `ask-per-item`** — the shared default
-  permits per-item commits; this repo permits none. See "Claude Code: no
-  git/GitHub write actions, ever" above, which is the policy and the reason.
-- **`indentStyle: tab`** — the shared default is `space`, width 2. Stated below
-  under "Codebase conventions" as a convention, never as a decision with a
-  reason. *No entry yet.*
-- **`indentWidth`, `lineWidth`, `semicolons` and `trailingCommas` left
-  implicit** — the shared default sets all four explicitly (2, 100, `asNeeded`,
-  `all`) so a Biome upgrade can't reformat the repo in one commit.
-  `biome.json` sets only `indentStyle` and `quoteStyle`. *No entry yet.*
-- **No `In progress` column** — the shared practice allows this; at solo scale
-  in-flight work is a session todo list. Recorded in "Issue tracking" above, and
-  the profile agrees.
-- **Coverage is reported, not gated** — the shared default gates at 80% per
-  workspace. Recorded in "Unit testing" below: "No coverage thresholds are
-  enforced — reporting only."
-- **No decision log and no `docs/` directory** — settled decisions live in
-  "Known, deliberate gaps" below instead, which the shared `decision-log` skill
-  accepts as the one deliberate exception. The choice itself was never written
-  down. *No entry yet.*
+- **Claude Code never writes to git** — the shared default permits per-item
+  commit authority; this repo permits none. **D-1**
+- **There is no `In progress` column** — at solo scale, in-flight work is a
+  session todo list. **D-4**
 - **The release job lives in `ci.yml`, not a separate `release.yml`** — one
-  workflow with a visible `ci -> release -> docker` graph. The reason is
-  recorded, but only as the header comment at the top of `ci.yml`.
-- **Accessibility AA is asserted, not enforced** — no `axe` anywhere in the repo
-  and no contrast tests over the nine palettes. Keyboard and ARIA behaviour is
-  covered by e2e specs; colour is not. *No entry yet.*
-- **No PR template.** *No entry yet.*
+  readable `ci -> release -> docker` graph. **D-5**
+- **Accessibility AA is asserted, not enforced** — keyboard and ARIA are covered
+  by e2e specs; colour contrast across the nine palettes is not. **D-7**
 
 Nothing else. A deviation that is not on this list is drift, not a choice.
 
-**The five marked *no entry yet* were never decided out loud** — they are real
-choices that exist only as the absence of a file or a setting. Each needs a line
-in "Known, deliberate gaps" (or a real decision log, if one is ever started) or
-a reversal; until then this list is the only record.
+**Every line above cites a decision**, in `docs/decisions.md`, created
+2026-12-27. As of then there are no unrecorded deviations in this repo.
 
 ## Issue tracking: GitHub Projects, not `TODO.md`
 
@@ -121,7 +100,7 @@ No icon library — icons are single Fira Code unicode glyphs (`⌕ ⚙ + ⟳ �
 
 **Styling** — hand-rolled scoped `<style>` blocks referencing the design tokens in `src/styles/tokens/*.css` (imported once from `app.css`). No Tailwind, no CSS-in-JS, no utility framework — see "Design system" above.
 
-**General conventions** — tabs for indentation, double quotes, `workspace:*` for internal package deps, `catalog:` in root `package.json` for deps shared across 2+ workspaces (currently `dotenv`, `zod`, `typescript`, `@types/bun`).
+**General conventions** — spaces for indentation (width 2, **D-3**), double quotes, `workspace:*` for internal package deps, `catalog:` in root `package.json` for deps shared across 2+ workspaces (currently `dotenv`, `zod`, `typescript`, `@types/bun`).
 
 **Known, deliberate gaps** (not oversights — revisit only if they actually bite):
 
@@ -149,9 +128,9 @@ Biome is the only linter/formatter (`biome.json`) — no ESLint, no Prettier, no
 - **Controller tests** (implemented — see `src/controllers/services.test.ts` and `workspaces.test.ts` as the reference): controllers instantiate their service/repository/health-checker at module scope with real dependencies. To test a controller in isolation, use `mock.module("../services/XService", () => ({...}))` (and any other module-scope collaborators — for `services.ts` that means `ServicesRepository`, `WorkspacesRepository`, `HealthCheckService`, and `ProbeService` all need mocking) to replace them with test doubles, then bring in the controller via a **dynamic `await import("./x")`** placed _after_ those `mock.module()` calls (static imports are hoisted above `mock.module`, so they won't pick up the fakes). Drive requests via the exported Elysia instance's `.handle(new Request(...))` — this exercises real routing, TypeBox validation, and `errorPlugin`'s error-to-JSON mapping without a real HTTP server or filesystem. Reset mocks in `beforeEach`.
 - **Service tests** (implemented for the new codes/latency logic — see `HealthCheckService.test.ts` and `ProbeService.test.ts`; otherwise recommended but not required): test with the repository mocked via a hand-written fake or bun's `mock()` (not Vitest's `vi.fn()`). `HealthCheckService.test.ts` mocks `@flip/store`'s `configStore` only, keeping the real `bucketFor`/`parseCodes`/`parseEvery` functions (imported before the `mock.module()` call, since static imports are hoisted) — mock only the I/O-touching parts of a module, not pure logic you actually want exercised. `ProbeService.test.ts` mocks `global.fetch` directly.
 - **Repository / store tests** (recommended, not yet implemented): against a temp directory (`fs.mkdtemp`) seeded with fixture YAML files, using the real `@flip/store` implementation, to verify actual read/write/comment-preservation behavior.
-- **Scripts**: `"test": "bun test ./src"` per workspace with tests — note the explicit `./src` path: bare `bun test` (or any pattern without a leading `./`) can double-count matching files depending on the installed Bun version, so always pass an explicit `./`-prefixed path.
-- **Coverage**: `apps/server` exposes `"test:coverage": "bun test ./src --coverage"`, with `apps/server/bunfig.toml` setting `coverageReporter = ["text", "lcov"]`. No coverage thresholds are enforced — reporting only.
-- Don't over-invest: no coverage thresholds, no additional mocking library beyond `bun:test`'s built-in `mock`/`spyOn`.
+- **Scripts**: `"test": "bun test ./src --isolate --coverage"` per workspace with tests — note the explicit `./src` path: bare `bun test` (or any pattern without a leading `./`) can double-count matching files depending on the installed Bun version, so always pass an explicit `./`-prefixed path.
+- **Coverage is gated, not just reported** (**D-6**): both `apps/server` and `packages/store` run `--coverage` in their own `test` script and set `coverageThreshold = { lines = 0.90, functions = 0.0 }` in their `bunfig.toml`, so the gate is binding rather than decorative. Read the comment block at the top of `apps/server/bunfig.toml` before touching either file — it records the three bun:test mechanics this depends on, and `functions = 0.0` is mechanically required, not a preference.
+- Don't over-invest: no additional mocking library beyond `bun:test`'s built-in `mock`/`spyOn`.
 
 ## End-to-end testing
 
