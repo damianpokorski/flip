@@ -1,26 +1,26 @@
 {
-	"name": "@flip/store",
-	"type": "module",
-	"exports": {
-		".": {
-			"default": "./src/index.ts"
-		},
-		"./*": {
-			"default": "./src/*.ts"
-		}
-	},
-	"scripts": {
-		"test": "bun test ./src --isolate",
-		"test:coverage": "bun test ./src --coverage --isolate"
-	},
-	"dependencies": {
-		"@flip/env": "workspace:*",
-		"yaml": "2.9.0",
-		"zod": "catalog:"
-	},
-	"devDependencies": {
-		"@flip/config": "workspace:*",
-		"@types/bun": "catalog:",
-		"typescript": "catalog:"
-	}
+  "name": "@flip/store",
+  "type": "module",
+  "exports": {
+    ".": {
+      "default": "./src/index.ts"
+    },
+    "./*": {
+      "default": "./src/*.ts"
+    }
+  },
+  "scripts": {
+    "test": "bun test ./src --isolate --coverage",
+    "test:coverage": "bun test ./src --coverage --isolate"
+  },
+  "dependencies": {
+    "@flip/env": "workspace:*",
+    "yaml": "2.9.0",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@flip/config": "workspace:*",
+    "@types/bun": "catalog:",
+    "typescript": "catalog:"
+  }
 }

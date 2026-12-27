@@ -1,2 +1,12 @@
 [test]
 coverageReporter = ["text", "lcov"]
+
+# Gated on the same terms as apps/server — see the long note in apps/server/bunfig.toml
+# for the three bun:test threshold mechanics this relies on (per-file, key-defaulting,
+# and the synthetic-constructor cap that forces `functions = 0.0`; AsyncLock is this
+# workspace's instance of that cap, at 75% with every method tested).
+#
+# The path-ignore keeps `packages/env` out: it is imported here but tested as its own
+# workspace, and counting it reports this one against files it does not own.
+coveragePathIgnorePatterns = ["../env/**"]
+coverageThreshold = { lines = 0.90, functions = 0.0 }

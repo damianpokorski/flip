@@ -1,2 +1,23 @@
 [test]
 coverageReporter = ["text", "lcov"]
+
+# Coverage is gated, not just reported (shared SDLC: per-workspace line coverage).
+#
+# Three things about bun:test's threshold, all verified on the pinned bun 1.3.14 —
+# don't "simplify" any of them away:
+#
+# 1. The threshold is checked PER FILE, not against the workspace aggregate.
+# 2. Specifying one key defaults the others to the SAME value. `lines = 0.90` alone
+#    therefore also demands 90% *functions*, so `functions` must be set explicitly.
+# 3. For a class with no explicit `constructor`, bun counts a synthetic constructor it
+#    never marks covered, capping per-file function coverage below 100% however
+#    complete the tests are. A 2-method class tops out at 66.67% (SitesRepository), a
+#    3-method one at 75% (ConfigRepository) — both have every method under test. The
+#    workaround would be an empty `constructor() {}`, which Biome's recommended
+#    `noUselessConstructor` rejects. So functions stay reported but ungated; lines are
+#    the honest signal here and are gated instead.
+#
+# The path-ignore keeps `packages/*` out: those files are imported here but tested in
+# their own workspace, where they have their own gate.
+coveragePathIgnorePatterns = ["../../packages/**"]
+coverageThreshold = { lines = 0.90, functions = 0.0 }
