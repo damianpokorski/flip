@@ -27,7 +27,7 @@ Verified 2026-12-27.
 
 ## Commands
 
-- **Check (the gate):** `bun run check-types && bun run lint && bun run test`.
+- **Check (full):** `bun run check-types && bun run lint && bun run test`.
   Verified 2026-12-27: types clean across 4 workspaces (svelte-check: 921 files,
   0 errors, 0 warnings), lint clean over 181 files, **333 tests pass, 0 fail**
   across 33 files (103 in `packages/store`, 230 in `apps/server`). `bun run test`
@@ -48,11 +48,16 @@ Verified 2026-12-27.
   `bun run dev:web` for one side, `mise run dev` for the tmux split). Verified
   indirectly: the Playwright `webServer` block runs `bun run dev` for `apps/web`
   and the server's own hot command, and both came up.
-- **Release dry run:** `bun run release:dry` — **present but not runnable as
-  CLAUDE.md describes.** Verified 2026-12-27: it fails `ENOGHTOKEN` because
-  `@semantic-release/github`'s `verifyConditions` needs `GH_TOKEN`/`GITHUB_TOKEN`
-  in the environment, which is not set here. Everything up to that step loads
-  fine, so `.releaserc.json` itself parses and resolves.
+- **Release dry run:** `bun run release:dry` **needs a GitHub token in the
+  environment** — bare, it fails `ENOGHTOKEN`, because
+  `@semantic-release/github`'s `verifyConditions` wants `GH_TOKEN`/`GITHUB_TOKEN`
+  and neither is set by default here. Re-verified 2026-12-28: with a token
+  present it runs to completion — last tag `v1.12.0`, **22 commits since,
+  classified `minor`, next version `1.13.0`**. CLAUDE.md documents the bare
+  command without the token prerequisite.
+- **Check (fast):** same
+- **Gate covers:** every workspace via `vp run -r check-types` and `vp run -r test`, and Biome over the whole repo via `biome ci .`
+- **Mutating look-alikes:** `bun run check` = `biome check --write .` (writes); the gate uses `bun run lint` = `biome ci .`
 
 ## Version control
 
@@ -87,6 +92,8 @@ Verified 2026-12-27.
   security, proxy, perf, config, workspaces, tooling, static, stability, sites,
   setup, services, readme, navigation, mobile, hotkeys, env, docs, coverage,
   claude, branding. Types used: feat, fix, chore, docs.
+- **Hooks installed in THIS clone:** no; `.vite-hooks/` is committed but `core.hooksPath` is unset in this clone, run `bun run hooks:setup`
+- **Format on write:** PostToolUse hook in `.claude/settings.json`
 
 ## CI/CD
 
@@ -118,6 +125,7 @@ Verified 2026-12-27.
   GitHub Pages via `docs-build`/`docs-deploy` (path-filtered by the `changes`
   job), and the container image to `ghcr.io` via `docker`, only after `release`
   publishes a version. The agent never fires one.
+- **CI observed failing:** no (not yet observed on purpose)
 
 ## Data
 
@@ -196,13 +204,9 @@ Verified 2026-12-27.
 - **Title prefixes:** `[Backend]`, `[Frontend]`, `[Infra]` — verified as the
   only three in use (15, 13 and 12 of 40). Capped at ~90 characters with the
   detail in the card body.
-- **Create/retitle path:** the `github-projects` MCP server for reads and field
-  updates (`list_project_items` with `field_names`, `update_project_items` for
-  bulk Status moves); GraphQL for creating a draft card
-  (`addProjectV2DraftIssue`) and for editing a title or body
-  (`updateProjectV2DraftIssue`, which takes the `DI_` draft id, not the `PVTI_`
-  item id). **Reads `GH_PROJECTS_TOKEN`** from the environment. `gh` is not
-  needed and repo issues are disabled.
+- **Create/retitle path:** `sdlc board` (create, set-status, body get/put); the MCP route is no longer used
+- **Ready columns:** Backlog, Backlog - Features, Backlog - Improvements
+- **Parked columns:** none
 
 ## Visual surface
 
@@ -255,5 +259,6 @@ Verified 2026-12-27.
 
 ## Known deliberate gaps
 
-See CLAUDE.md's "Known, deliberate gaps" (under "Codebase conventions"). There
-is no `docs/decisions.md` in this repo.
+See CLAUDE.md's "Known, deliberate gaps" (under "Codebase conventions"). The
+reasoning behind each settled position lives in `docs/decisions.md` — see
+**Decision log** above.

@@ -137,3 +137,76 @@ baselines.
 **Revisit when:** a palette is edited by hand, or a tenth is added. Either means
 the contrast ratios are no longer inherited and need checking. Adding `axe` to
 the existing Playwright run is the cheaper half and can happen sooner.
+
+### D-8 — This repo is Shape B, a server + web monorepo
+
+- **Status:** decided
+- **Why:** there are two deployables that genuinely fight over dependencies — a
+  SvelteKit static SPA and a Bun-native Elysia API — plus a data layer both
+  runtimes import (`packages/store`) and a docs site that must stay out of the
+  image. A flat layout forces all of that through one `package.json`.
+- **What lost:** Shape A, a single app. It was never a real fork once the store
+  had to be imported by both the server and the browser bundle, which is what
+  the leaf-file subpath exports (`@flip/store/health-bucket`) exist to serve.
+- **Revisit when:** never, realistically. The shape is the most expensive
+  decision to reverse and nothing about it is straining.
+
+### D-9 — The visual direction is adopted from a separate design project
+
+- **Status:** decided
+- **Why:** a complete, already-proven token set existed — nine palettes, the
+  Oswald/Fira Code split, the blue-means-state and mauve-means-drag rules — and
+  re-deriving that against real content would have cost more than adopting it.
+- **What lost:** hand-rolled tokens, which would have been the default for a
+  project this size with no system to inherit. Adopting also carried the cost
+  recorded in D-7: the palettes' contrast ratios are inherited rather than
+  verified here.
+- **Revisit when:** a palette is hand-edited or a tenth added — the same trigger
+  as D-7, because that is the point the direction stops being inherited.
+
+### D-10 — Components are the project's own; only tokens come from the system
+
+- **Status:** decided
+- **Why:** the token scales are deliberately not a 4px grid (5px, 7px, 9px are
+  load-bearing at this density), and a utility framework's default scales fight
+  that directly. One of the two had to give. Tailwind was removed outright and
+  every component is a hand-rolled scoped `<style>` block against the tokens.
+- **What lost:** tokens-and-components, which would have bought time and cost
+  the density. Also a component library and an icon library, both declined —
+  icons are single Fira Code glyphs and a service mark is two letters.
+- **Revisit when:** only if the hand-rolled set becomes the bottleneck, which at
+  this surface area it is not.
+
+### D-11 — Stored data changes shape by defaults plus one-time transforms
+
+- **Status:** decided
+- **Why:** "defaults only" is free until the first rename, at which point no
+  mechanism exists and one gets invented under pressure. Allowing transforms up
+  front costs nothing and removes that moment. The repo already has one:
+  `migrateLegacyConfigIfNeeded()` folds a pre-single-file install's separate
+  `services.yaml`/`workspaces.yaml` into the nested `config.yaml`, preserving
+  per-entry comments by moving YAML nodes, and is a no-op thereafter.
+- **What lost:** versioned migrations, which would handle removals and renames
+  properly at the cost of real ceremony on a single hand-edited file; and
+  defaults-only, which cannot express a rename at all.
+- **Revisit when:** a field is genuinely removed, renamed, or changes meaning.
+  Note the standing limit: boot-time backfill reconciles **top-level** fields
+  only, so a newly-defaulted *nested* field on a Service or Workspace is
+  in-memory until the next write touches that entry. If presence on disk
+  matters, it is a transform, not a default.
+
+### D-12 — There is no `docs/data-model.md`
+
+- **Status:** gap
+- **Why:** the shape is carried by the zod schemas in
+  `packages/store/src/schemas/`, documented for users in
+  `.articles/04-reference/01-config-yaml.md`, and documented for hand-editors in
+  `defaults.ts`'s `# Fields:` block, which `ensureExists()` self-tests at boot. A
+  fourth copy is a fourth thing to keep in sync.
+- **What lost:** a single place showing the implicit relations — workspace
+  membership and display order are both positional, with no `ws` key and no
+  `position` field on disk — and one write-path trace through controller to
+  service to repository to `YamlFile`. Reviewed 2026-12-30 and declined: those
+  two facts live in CLAUDE.md's gaps section instead.
+- **Revisit when:** a second persisted file appears, or an entity gains a real
+  foreign key rather than a positional one.
