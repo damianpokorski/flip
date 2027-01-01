@@ -10,10 +10,7 @@
     }
   },
   "enabledPlugins": {
-    "sdlc-core@damianpokorski": true,
-    "sdlc-delivery@damianpokorski": true,
-    "sdlc-board@damianpokorski": true,
-    "sdlc-design@damianpokorski": true
+    "sdlc@damianpokorski": true
   },
   "attribution": {
     "commit": "",
@@ -35,8 +32,16 @@
       "Bash(curl -s http://localhost:8080/api/health)"
     ],
     "deny": [
+      "Bash(git commit)",
       "Bash(git commit *)",
+      "Bash(git push)",
       "Bash(git push *)",
+      "Bash(git tag *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git reset --hard *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
       "Bash(gh pr close *)",

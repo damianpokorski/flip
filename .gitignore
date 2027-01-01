@@ -68,3 +68,7 @@ temp
 
 # Claude Code: per-machine overrides (marketplace paths, extra permissions)
 .claude/settings.local.json
+
+# Prototype working notes and drafts — see the `prototype` skill. Tracked, this
+# becomes the ticket directory the practice bans; ignored, it is session state.
+.scratch/

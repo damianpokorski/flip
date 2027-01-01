@@ -8,15 +8,15 @@ Claude Code must never run `git commit`, `git push`, or any `gh` (GitHub CLI) co
 
 ## SDLC
 
-This repo follows the shared SDLC practices. **`.claude/sdlc.md` is the project
-profile** — the gate command, board coordinates, where settled decisions live,
-device targets and commit authority. Read it before running commands or starting
-work on a card.
+@.claude/sdlc.md
 
-The practices themselves are the `sdlc-*` plugins: how a card gets scoped and
-built, how commits are prepared, how the board works, how a visual surface gets
-reviewed. **Don't restate them here** — this file holds what is specific to this
-repo, and wins on conflict.
+This repo follows the shared SDLC practices, and the line above keeps the
+project profile in context every session: the gate command, board coordinates,
+decision-log path, device targets and commit authority. The practices
+themselves are the `sdlc` plugin: how a card gets scoped and built, how commits
+are prepared, how the board works, how a visual surface gets reviewed. **Don't
+restate them here**; this file holds what is specific to this repo, and wins on
+conflict.
 
 ### Where this repo deviates
 
