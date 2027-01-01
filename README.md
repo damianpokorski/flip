@@ -6,7 +6,7 @@
 
 |                                              |                                  |                                                       |
 | -------------------------------------------- | -------------------------------- | ----------------------------------------------------- |
-| ![Dashboard](apps/docs/src/assets/screenshots/dashboard.png) | ![HUD](apps/docs/src/assets/screenshots/hud.png) | ![Settings — Services](apps/docs/src/assets/screenshots/services.png) |
+| ![Dashboard](apps/docs/public/screenshots/dashboard.png) | ![HUD](apps/docs/public/screenshots/hud.png) | ![Settings — Services](apps/docs/public/screenshots/services.png) |
 
 ---
 
